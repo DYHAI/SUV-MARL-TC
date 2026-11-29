@@ -16,6 +16,10 @@ Cyclones Using Submersible Unmanned Vessels**.
 
 <img src="paper/figures/Fig2_RL_Agent_Environment_Loop_MLP.png" alt="Closed-loop SUV fleet, policy network, and atmosphere-ocean environment" width="900">
 
+### Actor-critic controller architecture
+
+<img src="paper/figures/FigC1_PPO_IPPO_Architecture.png" alt="Centralized surface PPO and decentralized shared-parameter subsurface IPPO architecture" width="1100">
+
 ### Surface tracking
 
 <img src="paper/figures/Fig3_Surface_Trajectory_Evolution.png" alt="Surface SUV tracking trajectories" width="900">
