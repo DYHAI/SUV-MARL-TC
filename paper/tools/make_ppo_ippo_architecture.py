@@ -137,7 +137,7 @@ def panel_title(ax, title: str) -> None:
         title,
         ha="left",
         va="top",
-        fontsize=9.9,
+        fontsize=11.0,
         fontweight="bold",
         color=INK,
     )

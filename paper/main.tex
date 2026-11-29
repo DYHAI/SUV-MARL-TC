@@ -172,7 +172,7 @@ surface--subsurface observation
 
 \section{Introduction}
 Tropical cyclones (TCs) threaten coastal communities, infrastructure, and
-offshore operations. Climate assessments identify detectable changes in
+offshore activities. Climate assessments identify detectable changes in
 regional TC activity despite observational uncertainty \citep{r1} and project
 an increasing proportion of very intense TCs under continued warming
 \citep{r2}. Although global TC frequency may decline \citep{r3}, rapid
@@ -180,10 +180,10 @@ intensification has become more frequent in offshore regions \citep{r4}.
 Landfalling typhoons over the western North Pacific have intensified
 \citep{r5}, and their destructive potential over China has increased
 \citep{r6}. Nearshore intensification \citep{r7} and poleward shifts in TC
-exposure \citep{r8} further broaden the operational risk.
+exposure \citep{r8} further broaden the associated risk.
 
 Intensity and rapid intensification remain major sources of forecast
-uncertainty. Recent operational intensity guidance has reduced forecast errors
+uncertainty. Recent intensity forecast guidance has reduced forecast errors
 \citep{r9}, although official forecasts in the western North Pacific show only
 gradual improvement and retain substantial uncertainty \citep{r10}. A central constraint is sparse near-core
 atmospheric and upper-ocean observations. Intensity depends on air--sea
@@ -222,7 +222,7 @@ depth of about 60 m \citep{r64}. Table~\ref{tab:platform} lists the public
 speed specifications and the corresponding present-platform and
 future-upgrade simulation configurations.
 
-Persistent operations also require launch and recovery support at sea. Future
+Long-duration missions also require launch and recovery support at sea. Future
 missions could rely on a mother ship or an offshore floating facility for this
 purpose. The Shanghai Jiao Tong University Far-Seas Floating Island, known as
 Yuanhai Fudongdao, is under development as one such facility \citep{r60}.
@@ -437,7 +437,7 @@ to hundreds of kilometers, so fine-scale body motion has little influence on the
 observations and trajectories produced by the fleet. The
 present scope is therefore planning and coordination rather than detailed
 vehicle dynamics. We accordingly model each SUV as a horizontal point mass and
-define its position, executed normalized velocity command, and operating mode
+define its position, executed normalized velocity command, and mode
 as \(\mathbf{x}_i(t)\),
 \(\mathbf{a}_i^{\mathrm{exec}}(t)\in\mathcal{A}\), and
 $m_i(t)\in\{\mathrm{s},\mathrm{u}\}$, respectively, where $\mathrm{s}$ and
@@ -1164,33 +1164,40 @@ limited closing margin contributes to terminal error; controlled diagnostics
 would be needed to separate this mechanism from finite episode duration,
 reward saturation, and imperfect policy estimation.
 
-After assessing surface tracking, we next evaluate the subsurface controller
-on paired episodes across all depth--speed conditions. Per-condition IPPO values
-are reported in Appendix Table~\ref{tab:underwater_ippo_main}. Mean experienced
+Per-condition IPPO values are reported in Appendix
+Table~\ref{tab:underwater_ippo_main}. Mean experienced
 current decreases with depth under both speed limits, consistent with attenuation
 of the TC-induced subsurface flow. At each depth, the two propulsion limits
 produce similar mean current values. The higher speed limit mainly expands the
 sampled region because path length, geometric coverage, and current-weighted
 coverage all increase.
 This pattern is consistent with a larger observational footprint rather than
-detection of a faster local flow. The lower-speed configuration therefore
-emphasizes local sampling near the initial footprint, whereas the faster
-configuration trades longer transit for broader spatial coverage.
+detection of a faster local flow.
 
 \subsection{Comparison with Traditional Planner}
 \label{subsec:planner_comparison}
 
 Centralized surface PPO and shared-parameter subsurface IPPO are compared with
-four non-learned planners on paired evaluation episodes. The two stages require
-separate metrics because surface tracking and subsurface sampling have
-different objectives. Appendix Fig.~\ref{fig:planner_rendering} shows
-example trajectories for both stages on the same MATMO segment.
+four non-learned planners on paired evaluation episodes. Appendix
+Fig.~\ref{fig:planner_rendering} shows
+example trajectories for both stages on the same KROSA (2025) segment. On
+this segment, only centralized PPO reduced the initial 800 km deployment
+error and approached the TC center, reaching a final tracking error of
+75.0 km. The four traditional planners ended 805.4--1094.7 km from the center
+and did not reduce the initial deployment error or enter the TC core region.
+Underwater, IPPO sampled stronger-current regions over a wider area and
+reached a current-weighted coverage of
+\(2.57\times10^3~\mathrm{m\,s^{-1}\,km^2}\). The four traditional planners
+remained between \(1.08\times10^3\) and
+\(1.48\times10^3~\mathrm{m\,s^{-1}\,km^2}\) and did not simultaneously achieve
+comparable current sampling and spatial coverage. Across both the surface and
+subsurface cases, our RL method outperformed the traditional planners.
 
 % Table 4: Combined surface and subsurface planner comparison
 % PRIMARY_TABLE_START: planner_comparison
 \begin{table*}[t]
 \centering
-\caption{Comparison with traditional planners on the primary 400-TC split. Panel A reports surface tracking metrics averaged across fleet sizes and deployment radii; Panel B reports subsurface sampling metrics averaged over the 14 depth--speed conditions. Centralized PPO and IPPO metrics are computed from the episode median for each of ten independently trained policies, each obtained with a distinct random seed, and then averaged across the ten policies. Deterministic planners report medians over paired evaluation episodes.}
+\caption{Comparison with traditional planners on the 400-TC split. Panel A reports surface tracking metrics averaged across fleet sizes and deployment radii; Panel B reports subsurface sampling metrics averaged over the 14 depth--speed conditions. Centralized PPO and IPPO metrics are computed from the episode median for each of ten independently trained policies, each obtained with a distinct random seed, and then averaged across the ten policies. Deterministic planners report medians over paired evaluation episodes.}
 \label{tab:planner_comparison}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -1217,37 +1224,27 @@ Information greedy & 0.406 & 1526 & 0.619 \\
 \end{table*}
 % PRIMARY_TABLE_END: planner_comparison
 
-Centralized PPO attains the lowest final tracking error across all surface
-configurations in the matched planner comparison
-(Table~\ref{tab:planner_comparison}).
-Potential field instead samples stronger wind but terminates farther from the
-TC center. This difference follows from the two objectives. The gradient-based
-planner follows the strongest local wind and can settle in the faster
-right-of-motion sector of a translating Northern Hemisphere TC \citep{r63}. The
-surface reward instead emphasizes fleet-center proximity. The final mean wind
-speed of the surface policy is therefore a relative proximity indicator rather
-than a formal TC intensity class. The surface policy's mean path per SUV is
-comparable to those of potential field and A*, whereas the coverage-oriented
-planners combine much shorter paths with much larger terminal errors. This
-combination is consistent primarily with incomplete transit rather than a more
-efficient approach.
+Table~\ref{tab:planner_comparison} further compares the average performance of
+the RL and traditional planners across the evaluated surface and subsurface
+configurations. In the surface task, centralized PPO attains the lowest final
+tracking error. Potential field samples stronger wind, but its planner uses
+only the local wind gradient as its steering signal and can therefore reach
+high-wind regions far from the TC center. Centralized PPO maintains a path
+length comparable to those of potential field and A* while achieving a lower
+final tracking error, suggesting that it can move more directly into the TC
+core region. Lawnmower coverage travels only 93.1 km per SUV but has a final
+tracking error of 538.5 km, indicating that its motion is largely local rather
+than directed toward the TC.
 
-For the subsurface planner comparison, no method leads all three metrics.
-Potential field has the highest mean experienced current at every depth--speed
-setting, whereas IPPO has the largest geometric and current-weighted coverage
-throughout the matrix. In the aggregate comparison, IPPO's geometric coverage
-is 1.70--3.15 times that of the other planners, and its current-weighted
-coverage is 1.61--2.90 times theirs. This contrast is objective-dependent.
-Potential field selects actions from the instantaneous current field and its
-local gradient. IPPO instead optimizes accumulated current and alignment
-rewards over the episode, and its paired trajectories cover a wider region.
-These aggregate rankings need not hold for every individual
-case. In the MATMO example, IPPO reaches a current-weighted coverage
-of \(2.76\times10^3\) m\,s$^{-1}$\,km$^2\), compared with
-\(1.51\times10^3\) for potential field and \(1.46\times10^3\) for A*.
-
-Stratification by depth and propulsion limit shows a consistent decline in mean
-experienced current with depth (Appendix Table~\ref{tab:planner_stratified}).
+Appendix Table~\ref{tab:planner_stratified} provides a more detailed comparison
+across individual speed--radius and depth--speed conditions. In the surface
+task, centralized PPO attains lower final tracking error than the other
+planners under the evaluated conditions, whereas potential field can attain a
+higher final wind speed. In the subsurface task, IPPO achieves higher
+geometric and current-weighted coverage, while potential field obtains a
+higher mean experienced current. The comparisons across the evaluated
+conditions are consistent with the overall average performance results in
+Table~\ref{tab:planner_comparison}.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -1258,18 +1255,9 @@ experienced current with depth (Appendix Table~\ref{tab:planner_stratified}).
 The preceding surface experiments focus on the ring formation, although a fleet
 can also form lines, grids, or V shapes. Their effects on the task and
 whether the same learned framework remains effective with each arrangement had
-not been analyzed separately. Eight SUVs were trained with an 800 km
+not been analyzed separately. Therefore, eight SUVs were trained with an 800 km
 deployment offset and evaluated from 100 to 800 km across ring, line, grid, and
-V-shaped formations. All layouts share the same 100 km mean radius.
-The fleet maintains its formation throughout each episode, so the same joint
-action produces different observation footprints and trajectories from the four
-initial arrangements.
-
-Appendix Table~\ref{tab:formation_comparison} extends the comparison across
-different speed limits and evaluation radii. The formations change both final
-tracking error and transit effort, but no alternative consistently dominates.
-These matched differences are secondary to deployment distance and function as
-sensitivity evidence rather than a statistical ranking.
+V-shaped formations.
 
 In the MATMO (2025) case
 (Fig.~\ref{fig:formation_comparison}), the ring and V formation retain the
@@ -1277,19 +1265,17 @@ strongest final wind sampling, at 20.03 and 20.08 m/s. The line and grid instead
 reach final errors of 31.2 and 18.3 km, respectively, but sample weaker wind at
 16.47 and 18.20 m/s. We therefore retain the ring as the default design because
 its rotationally symmetric sampling has no preferred bearing and provides the most
-consistent final wind performance across the evaluated conditions; the other
-arrangements remain sensitivity cases. This comparison of a single independently
-trained policy supports the design choice but does not establish statistical
-superiority.
+consistent final wind performance across the evaluated conditions.
 
 As deployment bearing is random, the ring's equal angular spacing introduces no
 preferred sampling direction. The line and V layouts concentrate observations
 along limited directions, and the grid emphasizes discrete locations and
-corners. The ring yields the highest fleet-mean final wind speed in 9 of the 10
-speed--radius conditions. The V formation yields lower final error at the three
-farthest 20 m/s radii. A plausible explanation is the annular high-wind region
-around the center, which the ring samples at multiple bearings. Directional or
-irregular layouts may instead leave some SUVs in the weaker eye region.
+corners. Appendix Table~\ref{tab:formation_comparison} extends the comparison
+across different speed limits and evaluation radii. The ring yields the highest
+fleet-mean final wind speed in most of the evaluated speed--radius conditions. A
+plausible explanation is the annular high-wind region around the center, which
+the ring samples at multiple bearings. Directional or irregular layouts may
+instead leave some SUVs in the weaker eye region.
 
 \begin{figure*}[p]
 \centering
@@ -1298,10 +1284,7 @@ irregular layouts may instead leave some SUVs in the weaker eye region.
 line, grid, and V-shaped formations with eight SUVs at the surface speed
 limit \(V_{\max}=12\) m/s. All layouts share the same
 mean radius of 100 km. The formation center is deployed at a distance of 400 km
-from the TC center on a randomly selected bearing. Final tracking error and
-fleet-mean final wind speed are annotated in each panel. Axes are relative to
-the instantaneous TC center, which removes storm translation from the visual
-comparison and isolates differences among formations.}
+from the TC center on a randomly selected bearing.}
 \label{fig:formation_comparison}
 \end{figure*}
 
@@ -1315,14 +1298,14 @@ surface trajectories exhibit sawtooth-like detours, while filtering smooths them
 under the same policy and initial positions. The matched comparison evaluates the
 same trained surface actors over identical evaluation episodes
 (Appendix Table~\ref{tab:surface_control_ablations}). Without filtering, the vehicles
-travel longer paths and operate near the speed upper bound. With the
+travel longer paths and remain near the speed upper bound. With the
 execution-layer filter (\(\beta=0.8\)), path length decreases by
 108.9--135.4 km and final tracking error by 12.2--32.0 km across fleet sizes.
 Thus, the proposed filter improves task performance while reducing vehicle
 path length.
-Mean speed and peak speed also decrease.
-Because hydrodynamic drag increases with vehicle speed, these reductions point
-to lower energy demand for the same task.
+Moreover, mean speed and peak speed decrease.
+Since hydrodynamic drag increases with speed, the lower mean and peak speeds
+indicate reduced energy demand for the same task.
 
 \begin{figure*}[p]
 \centering
@@ -1340,29 +1323,25 @@ raw command, whereas the right panel applies the \(\beta=0.8\) low-pass filter.
 
 Although the surface-tracking experiments generally succeed, some extreme
 cases remain unsuccessful. Appendix Fig.~\ref{fig:limitations_cases} presents
-two characteristic failure cases, which are analyzed and explained below. They
-exhibit two distinct failure mechanisms. One is ambiguity between coexisting TCs,
-and the other is insufficient target information under a weak and distant
-signal.
+two characteristic failure cases, which are analyzed and explained below. One
+is ambiguity between coexisting TCs, and the other is insufficient target
+information under a weak and distant signal.
 
-When multiple TCs coexist, the policy has no explicit identifier for the
-designated target in the Datasets and may follow a stronger competing field.
-Such motion can still sample operationally relevant TC conditions, but the
-Datasets record it as an error relative to the designated center. In the
+When multiple TCs coexist, the policy does not know which TC is the designated
+tracking target and acts only on wind-speed observations. It can therefore
+confuse the intended TC with a stronger competing TC and be drawn toward the
+latter. The fleet can still track a TC under such motion, so this behavior does
+not indicate a functional failure. In the
 MARIA--PRAPIROON case, the error relative to the designated MARIA center
 increases from 800 to 1603 km, whereas the error relative to PRAPIROON
-decreases from 880 to 176 km. The trajectory is consistent with the fleet
-following a stronger competing wind source. This behavior suggests ambiguity
-between coexisting TCs rather than a lack of environmental guidance.
+decreases from 880 to 176 km.
 
-A different failure mode occurs when the TC wind field is weak or the
+A different failure situation occurs when the TC wind field is weak or the
 deployment is too far from the region in which the wind-speed contrast is
 sufficiently resolved. The fleet then perceives a weak or ambiguous gradient,
 which can cause slow correction, repeated heading changes, and a large final
 tracking error. In the KUJIRA case, the fleet terminates far
-from the designated TC; the corresponding error increases from 800 to 1304 km. This
-outcome is consistent with weak target contrast contributing to drift even
-when no competing TC dominates the local field.
+from the designated TC; the corresponding error increases from 800 to 1304 km.
 
 \subsection{Limitations and Future Work}
 \label{subsec:limitations_future_work}
@@ -1373,7 +1352,7 @@ motion planning for the overall mission rather than detailed vehicle control. It
 omits added mass, hydrodynamic drag, and propulsion dynamics of individual
 platforms. Surface experiments assume lossless and effectively instantaneous
 communication, together with formation maintenance and one joint action.
-Underwater, the prescribed-depth and prescribed-duration formulation
+Underwater, the prescribed-depth formulation
 omits continuous depth transitions, post-mission ascent, and the return to the
 deployment vessel. All evaluation is simulation-based, while ERA5 may
 underestimate TC intensity, and the interpolated HYCOM fields smooth some local
@@ -1382,45 +1361,48 @@ structure.
 Future work should focus on higher-fidelity platform dynamics,
 communication-aware control with flexible formations, and the complete
 underwater mission lifecycle. Field campaigns under realistic ocean-atmosphere
-conditions would then provide data for transfer-learning fine-tuning of all
-learned policies.
+conditions would then provide more realistic data for transfer-learning
+fine-tuning of all learned policies.
 
 \section{Conclusion}
 
-This study developed and evaluated centralized surface PPO and
-shared-parameter subsurface IPPO for coordinated surface--subsurface TC
-observation with Blue Whale-class SUVs. We assessed both present and upgraded
-speed profiles across all seven observation depths on a split of training and
-unseen TCs. The two-stage design links surface pursuit to subsurface sampling.
+This study developed and evaluated a MARL method as centralized surface PPO
+and shared-parameter subsurface IPPO for coordinated surface--subsurface TC
+observation with Blue Whale-class SUV fleets. We assessed both present and
+upgraded speed profiles on a split of 360 training TCs and 40 unseen evaluation
+TCs. The environmental data comprise ERA5
+surface winds, HYCOM subsurface currents, and TC tracks from IBTrACS.
 
-At the surface, the formation approached the moving TC under deployment
-uncertainty with shared wind observations. The higher speed limit
+At the surface, the SUV formation approached the moving TC under deployment
+uncertainty with shared wind observations. The higher speed limit profile
 reduced final error at every radius, with its advantage growing at larger
-deployment offsets, and also retained higher final mean wind speed at every
-radius.
-Low-pass filtering reduced tracking error, path length, and peak speed.
-Together, these results support the interpretation that faster surface motion
-provides a larger closing margin and reduces terminal error under the evaluated
-configurations, while filtering lowers command-induced motion demand without
-reducing terminal wind sampling.
-Among traditional planners, centralized surface PPO achieved the lowest final
-error. These rankings suggest that centralized PPO responds to wind-speed
-observations more effectively when moving toward the TC; traditional rule-based methods do
-not learn this association as effectively.
+deployment offsets, and also retained higher final mean wind speed.
+Low-pass filtering reduces SUV path length and peak speed while achieving lower
+tracking error. The ring, line, grid, and V-shaped formations are
+investigated as four alternative formation geometries.
+We further compare our RL algorithm against four traditional planners.
+Centralized surface PPO achieved the lowest final error, while the other
+methods remained farther from the TC and could not compensate for the initial
+deployment error and the displacement caused by TC motion. The above results
+show that centralized PPO perceives wind speed more effectively when moving
+toward the TC, while traditional rule-based methods do not capture this
+relationship to the same extent.
 
-After completing the surface task, four SUVs descended to one of
-seven prescribed depths and relied only on local observations to move across different
-subsurface regions at lower speeds than at the surface while locating and
-observing areas with higher current speeds. Compared with traditional planners,
-IPPO achieved greater observational coverage, while potential field sampled
-higher instantaneous current speeds. The contrast reflects their different
-optimization objectives rather than uniform superiority of either method.
+After completing the surface task, four SUVs descended to different depths from
+0 to 60 m and relied only on local observations to move more extensively across
+the subsurface while locating and observing areas with higher current speeds.
+Under the higher-speed configuration, IPPO attains higher geometric and
+current-weighted coverage than under the lower-speed configuration. Compared
+with the four traditional planners, IPPO achieves greater geometric and
+current-weighted coverage. Potential field samples higher experienced current
+speeds. However, its coverage remains limited, and it is prone to becoming
+trapped in strong-current regions.
 
-However, the present conclusions are limited by the point-mass vehicle model,
+However, the present study is limited by the point-mass vehicle model,
 the reanalysis data-driven environment, and assumptions about idealized surface
 communication and formation maintenance. Field experiments, degraded
-communication, and hydrodynamic effects on individual vehicles therefore remain
-future work.
+communication, flexible formation control, and hydrodynamic effects on
+individual vehicles therefore remain future work.
 
 \section*{Code and package availability}
 \begin{sloppypar}
