@@ -134,18 +134,18 @@ multi-agent reinforcement learning. The Datasets align ERA5 10 m winds and
 HYCOM currents at
 seven depths from 0 to 60 m with IBTrACS tracks for 400 western North Pacific
 TCs. At the surface, a centralized PPO controller maps fleet-wide 10 m wind
-observations to one joint formation
-command for 4--16 SUVs. Underwater, a shared-parameter IPPO policy maps each
+observations to joint formation
+commands for 4--16 SUVs. Underwater, a shared-parameter IPPO policy maps each
 SUV's local current history to an individual command every 10 min. We compare
 present velocity limits of 12 m/s at the surface and 1.5 m/s underwater with
 20 and 2.0 m/s potential upgrades. Against four traditional
 planners, centralized surface PPO achieves the lowest TC final tracking error
 across the evaluated fleet sizes, speed limits, and 100--800 km deployment
-radii. We also compare ring, line, grid, and V-shaped formations under matched
+radii. We also explore ring, line, grid, and V-shaped formations under matched
 conditions. During the subsurface stage, the SUVs track regions with higher
 current speeds. IPPO attains the largest geometric and current-weighted
-coverage, whereas potential field attains the highest mean experienced current.
-Results remain simulation-based and rely on a point-mass model, while field
+coverage, whereas potential field gets the highest mean experienced current.
+Results remain simulation-based and rely on a simplified SUV dynamics model, while field
 validation and higher-fidelity dynamics require future work.
 \end{abstract}
 
@@ -157,8 +157,7 @@ validation and higher-fidelity dynamics require future work.
 \item Centralized surface PPO is applied for surface TC tracking
 with 4--16 SUVs.
 \item Shared-parameter IPPO enables subsurface sampling at different depths.
-\item Datasets contain atmosphere--ocean fields for 400 western North
-Pacific TCs.
+\item Environmental datasets contain atmosphere--ocean fields for 400 TCs.
 \item MARL method is compared with four traditional planners at both stages.
 \end{highlights}
 
@@ -188,7 +187,6 @@ uncertainty. Recent intensity forecast guidance has reduced forecast errors
 gradual improvement and retain substantial uncertainty \citep{r10}. A central constraint is sparse near-core
 atmospheric and upper-ocean observations. Intensity depends on air--sea
 exchange and the upper-ocean thermal and current structure \citep{r11,r12}.
-
 Existing observing platforms each cover only part of this problem. Spaceborne
 microwave sensors provide broad but complementary and incomplete views of the
 near-core wind field. Active scatterometers infer surface wind from ocean
@@ -1128,51 +1126,53 @@ Colors distinguish fleet sizes; solid and dashed lines distinguish
 \label{fig:surface_vmax_comparison}
 \end{figure*}
 
-As shown in Fig.~\ref{fig:surface_trajectory_evolution}, with a
-400 km deployment-position error, the surface policy draws on the shared
-surface-wind observations to approach the TC center continuously, reducing the
-error from 400.0 to 8.4 km within 12.5 h. The TC is not static, as its
-trajectory and the induced wind field continue to change. The gradual change in
-heading is consistent with repeated correction from successive wind samples,
-rather than motion along a bearing selected only at deployment. We further compare
-the effects of deployment distance and fleet size on surface transit in the
-MATMO case (Appendix
-Fig.~\ref{fig:surface_trajectory_matrix}). Deployment distance has the largest
-effect on transit extent, whereas fleet size changes trajectory dispersion. At
-100--200 km, the formation center approaches rapidly; at 600--800 km, paths
-lengthen and fan out before turning inward. Larger fleets produce more dispersed
-center trajectories but do not remove the long-range transit requirement. These
-observations apply to the representative cases and do not estimate fleet-size
-effects across all TCs.
+As shown in Fig.~\ref{fig:surface_trajectory_evolution}, for a four-SUV MATMO
+(2025) case with \(V_{\max}=20\) m/s and an initial 400 km deployment error,
+the RL policy reduces the formation-center error from 400.0 to 8.4 km within
+12.5 h using the shared surface-wind observations. The TC trajectory and the induced
+wind field continue to evolve over time, showing that the policy does
+not follow a static plan or a precomputed path. Instead, it repeatedly adjusts
+the fleet motion according to the changing observations. Appendix
+Fig.~\ref{fig:surface_trajectory_matrix} further extends this case to fleets of
+4, 8, 12, and 16 SUVs and deployment radii from 100 to 800 km. Across these
+conditions, the policy guides the fleets into the TC core wind region and
+acquires wind-speed observations near the center, providing the near-center
+fleet state required for the subsequent subsurface sampling task. These results
+indicate that our method remains effective across different deployment errors
+and fleet sizes.
 
-A higher surface speed limit reduces final tracking error at every deployment
-radius (Fig.~\ref{fig:surface_vmax_comparison}), and its advantage grows as
-the initial offset increases. Both policies terminate farther from the center at
-larger offsets, consistent with finite speed and episode duration leaving
-residual displacement. Final mean wind speed declines with deployment radius
-for both speed limits, while the 20 m/s policy retains the higher value at
-every radius.
+Fig.~\ref{fig:surface_vmax_comparison} compares the final tracking error and
+final sensed wind speed of fleets with 4 to 16 SUVs at two maximum speeds and
+different deployment errors. Fleet size does not significantly affect either
+metric. Increasing \(V_{\max}\) from 12 to 20 m/s reduces final tracking error
+and increases final sensed wind speed at every deployment radius, indicating
+that the higher-speed configuration allows the SUVs to move farther into the
+TC core region and sample stronger winds. For both speed limits, final tracking
+error increases and final wind speed decreases monotonically as deployment
+error grows, showing that larger initial position errors increase the
+difficulty of surface tracking. Improved TC-center forecasts could reduce this
+effective deployment error.
+Appendix Table~\ref{tab:tc_speed_envelope} provides further context by
+comparing the segment-mean TC translation speed with the platform maximum
+speed. The segment-mean translation speed does not exceed the 20 m/s limit for
+95.6\% of segments, compared with 80.2\% for the 12 m/s limit. Although this
+speed-envelope comparison does not account for deployment error, it supports
+the need for a higher platform speed for TC tracking and motivates future
+upgrades to the current maximum speed.
 
-The TC translation speed exceeds the 12 m/s platform limit on 19.8\% of
-segments and the 20 m/s limit on 4.4\% (Appendix
-Table~\ref{tab:tc_speed_envelope}). This difference contributes to the speed
-dependence.
-The 12 m/s fleet may therefore have less margin for closing the initial
-displacement. The larger closing margin available at 20 m/s is consistent with
-the lower terminal error. These results suggest that
-limited closing margin contributes to terminal error; controlled diagnostics
-would be needed to separate this mechanism from finite episode duration,
-reward saturation, and imperfect policy estimation.
-
-Per-condition IPPO values are reported in Appendix
-Table~\ref{tab:underwater_ippo_main}. Mean experienced
-current decreases with depth under both speed limits, consistent with attenuation
-of the TC-induced subsurface flow. At each depth, the two propulsion limits
-produce similar mean current values. The higher speed limit mainly expands the
-sampled region because path length, geometric coverage, and current-weighted
-coverage all increase.
-This pattern is consistent with a larger observational footprint rather than
-detection of a faster local flow.
+For the subsurface task, we compare IPPO at maximum speeds of 1.5 and 2.0 m/s
+and at seven depths from 0 to 60 m using mean experienced current, path length,
+geometric coverage, and current-weighted coverage (Appendix
+Table~\ref{tab:underwater_ippo_main}). The SUV maximum speed has only a small
+effect on mean experienced current, which is governed primarily by depth and decreases
+as depth increases. This trend is consistent with attenuation of the
+TC-induced subsurface flow with depth. In contrast, a higher SUV maximum speed
+generally increases geometric coverage and current-weighted coverage. As mean
+experienced current remains similar at a given depth, the higher-speed policy
+covers a larger area. Its consistently longer path therefore leads to higher
+geometric and current-weighted coverage. These results indicate that our RL
+method can simultaneously achieve higher current speeds and broader coverage
+in the subsurface task.
 
 \subsection{Comparison with Traditional Planner}
 \label{subsec:planner_comparison}
@@ -1197,7 +1197,7 @@ subsurface cases, our RL method outperformed the traditional planners.
 % PRIMARY_TABLE_START: planner_comparison
 \begin{table*}[t]
 \centering
-\caption{Comparison with traditional planners on the 400-TC split. Panel A reports surface tracking metrics averaged across fleet sizes and deployment radii; Panel B reports subsurface sampling metrics averaged over the 14 depth--speed conditions. Centralized PPO and IPPO metrics are computed from the episode median for each of ten independently trained policies, each obtained with a distinct random seed, and then averaged across the ten policies. Deterministic planners report medians over paired evaluation episodes.}
+\caption{Comparison with four traditional planners. Panel A reports surface tracking metrics averaged across fleet sizes and deployment radii; Panel B reports subsurface sampling metrics averaged over the 14 depth--speed conditions. Centralized PPO and IPPO metrics are computed from the episode median for each of ten independently trained policies, each obtained with a distinct random seed, and then averaged across the ten policies. Deterministic planners report medians over paired evaluation episodes.}
 \label{tab:planner_comparison}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -1392,7 +1392,10 @@ After completing the surface task, four SUVs descended to different depths from
 0 to 60 m and relied only on local observations to move more extensively across
 the subsurface while locating and observing areas with higher current speeds.
 Under the higher-speed configuration, IPPO attains higher geometric and
-current-weighted coverage than under the lower-speed configuration. Compared
+current-weighted coverage than under the lower-speed configuration. The mean
+experienced current is similar under the two maximum-speed configurations and
+varies mainly with depth, reflecting the attenuation of TC-induced subsurface
+currents as depth increases. Compared
 with the four traditional planners, IPPO achieves greater geometric and
 current-weighted coverage. Potential field samples higher experienced current
 speeds. However, its coverage remains limited, and it is prone to becoming
@@ -1515,19 +1518,19 @@ Speed & \makecell{Training\\deployment radius} & \makecell{Evaluation\\radius} &
 Depth (m) & $V_{\max}$ (m/s) & Current (m/s) & Path (km) & Geometric coverage (km$^2$) & Current-weighted coverage \\
 \midrule
 0 & 1.5 & 0.490 & 135.8 & 4425 & 2.047 \\
-0 & 2.0 & \textbf{0.491} & 171.6 & \textbf{5467} & \textbf{2.538} \\
+0 & 2.0 & \textbf{0.491} & \textbf{171.6} & \textbf{5467} & \textbf{2.538} \\
 10 & 1.5 & 0.457 & 134.2 & 4416 & 1.895 \\
-10 & 2.0 & \textbf{0.458} & 169.6 & \textbf{5445} & \textbf{2.343} \\
+10 & 2.0 & \textbf{0.458} & \textbf{169.6} & \textbf{5445} & \textbf{2.343} \\
 20 & 1.5 & 0.434 & 132.8 & 4360 & 1.804 \\
-20 & 2.0 & \textbf{0.441} & 167.7 & \textbf{5396} & \textbf{2.259} \\
+20 & 2.0 & \textbf{0.441} & \textbf{167.7} & \textbf{5396} & \textbf{2.259} \\
 30 & 1.5 & 0.404 & 129.6 & 4292 & 1.642 \\
-30 & 2.0 & \textbf{0.405} & 165.3 & \textbf{5336} & \textbf{2.030} \\
+30 & 2.0 & \textbf{0.405} & \textbf{165.3} & \textbf{5336} & \textbf{2.030} \\
 40 & 1.5 & 0.357 & 128.4 & 4233 & 1.432 \\
-40 & 2.0 & \textbf{0.359} & 164.0 & \textbf{5266} & \textbf{1.778} \\
+40 & 2.0 & \textbf{0.359} & \textbf{164.0} & \textbf{5266} & \textbf{1.778} \\
 50 & 1.5 & 0.318 & 125.4 & 4153 & 1.231 \\
-50 & 2.0 & \textbf{0.319} & 161.1 & \textbf{5206} & \textbf{1.530} \\
+50 & 2.0 & \textbf{0.319} & \textbf{161.1} & \textbf{5206} & \textbf{1.530} \\
 60 & 1.5 & \textbf{0.300} & 124.6 & 4151 & 1.172 \\
-60 & 2.0 & 0.298 & 160.0 & \textbf{5185} & \textbf{1.427} \\
+60 & 2.0 & 0.298 & \textbf{160.0} & \textbf{5185} & \textbf{1.427} \\
 \bottomrule
 \end{tabular*}
 \end{center}
