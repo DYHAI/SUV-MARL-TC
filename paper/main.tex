@@ -1452,7 +1452,8 @@ segments in the 400-TC dataset. Segment speed is the average speed
 over the segment duration. The percentages denote the fraction of
 segments not exceeding each platform speed.}
 \label{tab:tc_speed_envelope}
-\footnotesize
+\small
+\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
 Quantity & P50 & P90 & P95 & P99 & Segments & TCs \\
@@ -1466,10 +1467,10 @@ Platform speed limit &
 \multicolumn{2}{c}{Interpretation} \\
 1.5 m/s submerged & \multicolumn{2}{c}{0.2\%} &
 \multicolumn{2}{c}{99.8\%} &
-\multicolumn{2}{l}{local subsurface sampling; no TC pursuit} \\
+\multicolumn{2}{l}{local subsurface sampling} \\
 2.0 m/s submerged & \multicolumn{2}{c}{0.8\%} &
 \multicolumn{2}{c}{99.2\%} &
-\multicolumn{2}{l}{local subsurface sampling; no TC pursuit} \\
+\multicolumn{2}{l}{local subsurface sampling} \\
 12 m/s surface & \multicolumn{2}{c}{80.2\%} &
 \multicolumn{2}{c}{19.8\%} &
 \multicolumn{2}{l}{current-platform scenario} \\
@@ -1729,7 +1730,6 @@ Fleet & $\beta$ & Final error (km) & Final wind speed (m/s) & Path (km) & Mean s
 \end{table*}
 % PRIMARY_TABLE_END: surface_filter
 
-\clearpage
 \makeatletter
 \setlength{\@fptop}{0pt plus 1fil}
 \setlength{\@fpbot}{0pt plus 1fil}
@@ -1744,7 +1744,77 @@ Fleet & $\beta$ & Final error (km) & Final wind speed (m/s) & Path (km) & Mean s
 \renewcommand{\theHfigure}{C.\arabic{figure}}
 
 % ============================================================
-% Table C.1: Merged reward and safety parameters
+% Table C.1: IPPO hyperparameters
+% ============================================================
+\noindent\begin{minipage}{\textwidth}
+\centering
+\fontsize{9.5pt}{10.7pt}\selectfont
+\renewcommand{\arraystretch}{1.45}
+\begingroup
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\captionof{table}{PPO and IPPO network and training hyperparameters in surface
+and subsurface experiments.}
+\endgroup
+\label{tab:ippo_hyperparams}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{0.18\textwidth}p{0.13\textwidth}p{0.17\textwidth}p{0.46\textwidth}@{}}
+\toprule
+Parameter & Symbol & Value & Description \\
+\midrule
+Algorithm & -- & PPO &
+Centralized surface PPO and shared-parameter subsurface IPPO. \\
+Optimizer & -- & Adam &
+Optimizer for actor and critic. \\
+Policy network & -- & $2\times256$ MLP &
+Actor network with two 256-unit hidden layers. \\
+Value network & -- & $2\times256$ MLP &
+Critic network with two 256-unit hidden layers. \\
+Policy observation dimension & $d_{\mathrm{obs}}$ & 16/28/40/52; 19 &
+The surface dimension is 16/28/40/52, and the underwater dimension is 19. \\
+Surface observation & -- & Wind and motion state &
+Shared 10 m wind vector, normalized ground velocity, and heading. \\
+Underwater observation & -- & Current history and motion state &
+Local five-frame current history, normalized propulsion velocity, and heading. \\
+Surface action dimension & $d_{\mathrm{act}}$ & 2 per fleet &
+One joint east--north formation command applied to all SUVs. \\
+Underwater action dimension & $d_{\mathrm{act}}$ & 2 per SUV &
+One two-dimensional command per SUV. \\
+Parallel environments & -- & 2 &
+Rollout workers per training job. \\
+Rollout length & $n_{\mathrm{steps}}$ & 2048 &
+Environment steps per PPO update. \\
+Mini-batch size & $B$ & 256 &
+Gradient-update minibatch size. \\
+Optimization epochs & $N_{\mathrm{epochs}}$ & 10 &
+Passes over each rollout. \\
+Learning rate & $\alpha$ & $3\times10^{-4}$ &
+Adam learning rate. \\
+Discount factor & $\gamma$ & 0.99 &
+Reward discount factor. \\
+GAE parameter & $\lambda_{\mathrm{GAE}}$ & 0.95 &
+Generalized advantage estimation parameter. \\
+Policy clipping range & $\epsilon$ & 0.2 &
+PPO probability-ratio clip range. \\
+Value clipping range & $\epsilon_v$ & 0.2 &
+Value-update clip range. \\
+Entropy coefficient & $c_{\mathrm{ent}}$ & 0.01 &
+Entropy regularization coefficient. \\
+Value-loss coefficient & $c_v$ & 0.5 &
+Weight of the value-function loss. \\
+Maximum gradient norm & $g_{\max}$ & 0.5 &
+Global gradient-norm clip. \\
+Training steps & $T$ & $2\times10^6$ &
+Environment steps per training job. \\
+Random seeds & -- & 10 &
+Each seed defines an independently trained policy. \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+
+\clearpage
+
+% ============================================================
+% Table C.2: Merged reward and safety parameters
 % ============================================================
 \begin{center}
 \fontsize{8.7pt}{9.7pt}\selectfont
@@ -1826,76 +1896,6 @@ Distance within which onshore surface commands are removed. \\
 \bottomrule
 \end{tabular}}
 \end{center}
-
-\clearpage
-
-% ============================================================
-% Table C.2: IPPO hyperparameters
-% ============================================================
-\noindent\begin{minipage}{\textwidth}
-\centering
-\fontsize{9.5pt}{10.7pt}\selectfont
-\renewcommand{\arraystretch}{1.45}
-\begingroup
-\captionsetup{justification=raggedright,singlelinecheck=false}
-\captionof{table}{PPO and IPPO network and training hyperparameters in surface
-and subsurface experiments.}
-\endgroup
-\label{tab:ippo_hyperparams}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{0.18\textwidth}p{0.13\textwidth}p{0.17\textwidth}p{0.46\textwidth}@{}}
-\toprule
-Parameter & Symbol & Value & Description \\
-\midrule
-Algorithm & -- & PPO &
-Centralized surface PPO and shared-parameter subsurface IPPO. \\
-Optimizer & -- & Adam &
-Optimizer for actor and critic. \\
-Policy network & -- & $2\times256$ MLP &
-Actor network with two 256-unit hidden layers. \\
-Value network & -- & $2\times256$ MLP &
-Critic network with two 256-unit hidden layers. \\
-Policy observation dimension & $d_{\mathrm{obs}}$ & 16/28/40/52; 19 &
-The surface dimension is 16/28/40/52, and the underwater dimension is 19. \\
-Surface observation & -- & Wind and motion state &
-Shared 10 m wind vector, normalized ground velocity, and heading. \\
-Underwater observation & -- & Current history and motion state &
-Local five-frame current history, normalized propulsion velocity, and heading. \\
-Surface action dimension & $d_{\mathrm{act}}$ & 2 per fleet &
-One joint east--north formation command applied to all SUVs. \\
-Underwater action dimension & $d_{\mathrm{act}}$ & 2 per SUV &
-One two-dimensional command per SUV. \\
-Parallel environments & -- & 2 &
-Rollout workers per training job. \\
-Rollout length & $n_{\mathrm{steps}}$ & 2048 &
-Environment steps per PPO update. \\
-Mini-batch size & $B$ & 256 &
-Gradient-update minibatch size. \\
-Optimization epochs & $N_{\mathrm{epochs}}$ & 10 &
-Passes over each rollout. \\
-Learning rate & $\alpha$ & $3\times10^{-4}$ &
-Adam learning rate. \\
-Discount factor & $\gamma$ & 0.99 &
-Reward discount factor. \\
-GAE parameter & $\lambda_{\mathrm{GAE}}$ & 0.95 &
-Generalized advantage estimation parameter. \\
-Policy clipping range & $\epsilon$ & 0.2 &
-PPO probability-ratio clip range. \\
-Value clipping range & $\epsilon_v$ & 0.2 &
-Value-update clip range. \\
-Entropy coefficient & $c_{\mathrm{ent}}$ & 0.01 &
-Entropy regularization coefficient. \\
-Value-loss coefficient & $c_v$ & 0.5 &
-Weight of the value-function loss. \\
-Maximum gradient norm & $g_{\max}$ & 0.5 &
-Global gradient-norm clip. \\
-Training steps & $T$ & $2\times10^6$ &
-Environment steps per training job. \\
-Random seeds & -- & 10 &
-Each seed defines an independently trained policy. \\
-\bottomrule
-\end{tabular*}
-\end{minipage}
 
 \clearpage
 \begin{figure}[p]
