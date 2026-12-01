@@ -130,7 +130,7 @@ are sparse. Blue Whale-class submersible unmanned vessels (SUVs) can transit
 rapidly at the surface to approach TCs and descend to sample the upper ocean.
 We formulate a cooperative two-stage surface--subsurface observation task for
 multiple SUVs. Coordinated control policies are formed through simulation-based
-multi-agent reinforcement learning. The Datasets align ERA5 10 m winds and
+multi-agent reinforcement learning. The environmental datasets align ERA5 10 m winds and
 HYCOM currents at
 seven depths from 0 to 60 m with IBTrACS tracks for 400 western North Pacific
 TCs. At the surface, a centralized PPO controller maps fleet-wide 10 m wind
@@ -224,18 +224,19 @@ Long-duration missions also require launch and recovery support at sea. Future
 missions could rely on a mother ship or an offshore floating facility for this
 purpose. The Shanghai Jiao Tong University Far-Seas Floating Island, known as
 Yuanhai Fudongdao, is under development as one such facility \citep{r60}.
-In the proposed mission, the SUV fleet is deployed from these platforms. At the
-surface, it observes 10 m winds and draws on these observations to approach the
-moving TC. Once the fleet reaches a sufficiently close range to the TC, the
-SUVs begin their descent. After descent, four SUVs at each prescribed depth
-seek the strongest observable current.
+In the proposed mission, the SUV fleet is deployed from these platforms and
+then begins the surface and subsurface observation tasks.
 Fig.~\ref{fig:system_architecture} illustrates the distinct surface
-wind-sampling and subsurface current-sampling modes.
+wind-sampling and subsurface current-sampling modes. At the surface, it observes
+10 m winds and draws on these observations to approach the moving TC. Once the
+fleet reaches a sufficiently close range to the TC, the SUVs begin their
+descent. After descent, four SUVs at each prescribed depth seek the strongest
+observable current.
 
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\textwidth]
-    {figures/Fig1_Surface_Subsurface_Observation.png}
+    {figures/Fig1_Surface_Subsurface_Observation.pdf}
 \caption{Surface and subsurface observations from HINNAMNOR (2022).
 Four SUVs sample 10 m winds above the sea surface (left), and then dive and
 sample currents at 30 m below the sea surface (right). The 30 m depth is
@@ -400,6 +401,8 @@ command maintains the formation geometry of the SUVs throughout the entire TC
 tracking process. At the subsurface stage, each SUV executes its own action
 \(\mathbf{a}_{i,k}\) and operates independently.
 
+Fig.~\ref{fig:rl_loop} visualizes the interaction between the cooperative SUV
+fleet and atmosphere--ocean environment.
 At each 10 min decision interval, the SUV fleet executes the following policies
 at the surface and subsurface according to its observations:
 \begin{equation}
@@ -423,8 +426,7 @@ at the surface and subsurface according to its observations:
 \end{equation}
 This feedback structure lets the fleet adapt to changing wind and current fields,
 partial observability, and deployment uncertainty without a static waypoint
-sequence. Fig.~\ref{fig:rl_loop} visualizes the interaction between the
-atmosphere--ocean environment and the cooperative SUV fleet.
+sequence.
 
 \subsection{SUV Dynamics}
 \label{subsec:dynamic_constraints}
@@ -626,9 +628,8 @@ resolutions underlying the simulation environments.
 % Table 1: Environmental Datasets
 \begin{table*}[htbp]
 \centering
-\caption{Environmental Datasets underlying the 400-TC observation
-environments. The Datasets include ERA5 surface winds, HYCOM currents at
-seven depths, and IBTrACS best tracks.}
+\caption{Datasets include ERA5 surface winds, HYCOM currents at seven depths,
+and IBTrACS best tracks for the 400-TC observation environment.}
 \label{tab:data}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lllll@{}}
@@ -653,7 +654,7 @@ Mainly 3/6-hourly \\
 \end{tabular}}
 \par\smallskip
 \parbox{\textwidth}{\small
-Although the SUV platform can carry sensors for observing temperature,
+Note: although the SUV platform can carry sensors for observing temperature,
 salinity, and currents, the reinforcement-learning policy observes only surface
 wind and subsurface current observations as environmental inputs.}
 \end{table*}
@@ -764,7 +765,8 @@ experience is pooled within the subsurface stage and the network parameters are
 shared across SUVs. The two controller architectures are illustrated in
 Appendix Fig.~\ref{fig:ppo_ippo_architecture}.
 
-For stage \(g\in\{\mathrm{s},\mathrm{u}\}\), let \(\theta_g\) denote the corresponding
+Algorithm~\ref{alg:ippo_training} outlines the training and deployment
+procedure. For stage \(g\in\{\mathrm{s},\mathrm{u}\}\), let \(\theta_g\) denote the corresponding
 actor parameters and define the clipped importance ratio
 \(\rho_k^{\mathrm{clip}}
 =\operatorname{clip}(\rho_k,1-\epsilon,1+\epsilon)\). The actor for each stage
@@ -805,8 +807,6 @@ joint ratio is obtained by multiplying the individual SUVs' likelihood ratios.
 At execution, one surface command is computed centrally and transmitted to
 every SUV, while each underwater SUV runs the shared underwater actor on its
 own observation.
-Algorithm~\ref{alg:ippo_training} outlines the training and deployment
-procedure.
 
 \begin{algorithm*}[t]
 \caption{Training and deployment of the centralized surface and
@@ -845,7 +845,42 @@ As an on-policy method, PPO also avoids a replay buffer, which reduces memory
 demand and supports parallel environment training. Network and training
 hyperparameters are reported in Appendix Table~\ref{tab:ippo_hyperparams}.
 
-\input{tables/algorithm_comparison.tex}
+\begin{table*}[t]
+\centering
+\caption{Algorithm comparison of centralized surface PPO, shared-parameter
+subsurface IPPO, SAC, and TD3 on matched surface and subsurface tasks.
+Each algorithm is trained for two independent runs and
+$2\times10^6$ environment steps per run. Surface and subsurface values are
+episode medians within each run, followed by the mean $\pm$ sample standard
+deviation across the two runs.}
+\label{tab:algorithm_comparison}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{minipage}[t]{0.49\textwidth}
+\centering\textbf{(a) Surface: 8 SUVs, 12 m/s, 400 km}\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Algorithm & Final error (km) & Final wind (m/s) & Path (km) \\
+\midrule
+Centralized PPO & $96.9\pm5.4$ & $10.71\pm0.18$ & $534.2\pm18.3$ \\
+SAC & $105.3\pm6.8$ & $10.57\pm0.21$ & $506.8\pm23.0$ \\
+TD3 & $108.9\pm0.9$ & $10.16\pm0.24$ & $499.0\pm31.4$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering\textbf{(b) Subsurface: 30 m, 1.5 m/s}\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Algorithm & Current (m/s) & Coverage (km$^2$) & Path (km) \\
+\midrule
+IPPO & $0.408\pm0.007$ & $4310.5\pm17.2$ & $129.95\pm0.01$ \\
+SAC & $0.401\pm0.006$ & $3976.4\pm13.8$ & $122.94\pm0.60$ \\
+TD3 & $0.403\pm0.002$ & $4062.8\pm44.2$ & $127.49\pm0.63$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table*}
 
 \subsection{Surface and Subsurface Reward Design}
 
@@ -1141,7 +1176,7 @@ fleet state required for the subsequent subsurface sampling task. These results
 indicate that our method remains effective across different deployment errors
 and fleet sizes.
 
-Fig.~\ref{fig:surface_vmax_comparison} compares the final tracking error and
+Fig.~\ref{fig:surface_vmax_comparison} further compares the final tracking error and
 final sensed wind speed of fleets with 4 to 16 SUVs at two maximum speeds and
 different deployment errors. Fleet size does not significantly affect either
 metric. Increasing \(V_{\max}\) from 12 to 20 m/s reduces final tracking error
@@ -1224,9 +1259,9 @@ Information greedy & 0.406 & 1526 & 0.619 \\
 \end{table*}
 % PRIMARY_TABLE_END: planner_comparison
 
-Table~\ref{tab:planner_comparison} further compares the average performance of
-the RL and traditional planners across the evaluated surface and subsurface
-configurations. In the surface task, centralized PPO attains the lowest final
+We further compare the average performance of the RL and traditional planners
+across the evaluated surface and subsurface configurations in
+Table~\ref{tab:planner_comparison}. In the surface task, centralized PPO attains the lowest final
 tracking error. Potential field samples stronger wind, but its planner uses
 only the local wind gradient as its steering signal and can therefore reach
 high-wind regions far from the TC center. Centralized PPO maintains a path
