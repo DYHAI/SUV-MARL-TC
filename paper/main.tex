@@ -103,10 +103,10 @@ Tropical Cyclones With Submersible Unmanned Vessels}}
 \fnmark[1] % 添加脚注标记 1
 \author[1,2,3]{\hspace*{0.33em}Xiwen Ma}[orcid=0000-0001-9212-3523]
 \fnmark[1] % 添加脚注标记 1
-\author[1,2]{\hspace*{0.33em}Wenlei Peng}
-\author[1,2]{\hspace*{0.33em}Fangzheng Qi}[orcid=0009-0008-5974-7447]
 \author[1,2,4]{\hspace*{0.33em}Jingsong Yang}[orcid=0000-0002-7514-3212]
 \cormark[1]
+\author[1,2]{\hspace*{0.33em}Fangzheng Qi}[orcid=0009-0008-5974-7447]
+\author[1,2]{\hspace*{0.33em}Wenlei Peng}
 
 \address[1]{School of Oceanography, Shanghai Jiao Tong University, Shanghai, 200030, China}
 \address[2]{State Key Laboratory of Satellite Ocean Environment Dynamics, Second Institute of Oceanography, Ministry of Natural Resources, Hangzhou, 310012, China}
@@ -116,7 +116,7 @@ Tropical Cyclones With Submersible Unmanned Vessels}}
 \cortext[1]{Corresponding author: Jingsong Yang. Email:
 \texttt{jsyang@sio.org.cn}}
 \hypersetup{
-  pdfauthor={Yihui Ding, Xiwen Ma, Wenlei Peng, Fangzheng Qi, Jingsong Yang},
+  pdfauthor={Yihui Ding, Xiwen Ma, Jingsong Yang, Fangzheng Qi, Wenlei Peng},
   pdfsubject={Surface--subsurface tropical-cyclone observation with SUVs},
   pdfkeywords={tropical cyclone observation, cooperative task, submersible
     unmanned vessel, multi-agent reinforcement learning,
@@ -211,7 +211,7 @@ and upper-ocean states poorly constrained in many forecast initial conditions.
 
 A submersible unmanned vessel (SUV) combines rapid surface transit with
 subsurface sensing. The Blue Whale illustrates this platform class \citep{r28}.
-Prior semi-submersible designs have demonstrated wave-propelled endurance,
+Earlier semi-submersible platforms have shown wave-propelled endurance,
 near-surface depth control, and rocketsonde-based atmospheric sampling
 \citep{r29,r30,r31}. We treat the Blue Whale as an engineering reference
 because its observational payload includes an acoustic Doppler current
@@ -267,16 +267,14 @@ vehicles in Monterey Bay \citep{r32}. Recent work has addressed dynamic target
 tracking \citep{r33}, cooperative multi-target tracking \citep{r34},
 weak-information hunting \citep{r35}, and acoustic-optical search \citep{r36}.
 
-Qi et al. studied TC observation and planning with AUV fleets, including a
-forecast-path-correction model for multi-AUV TC tracking \citep{r26} and a
-multi-agent active observation-planning framework for AUV fleets in the
-near-surface ocean under TC conditions \citep{r27}. The first considers a simplified
-two-dimensional simulation with idealized current fields \citep{r26}, whereas
-the second is based on a simulation driven by data from Hinnamnor and six additional
-TC cases \citep{r27}. Both studies focus on cooperative underwater observation
-by an AUV fleet. Neither includes high-speed surface transit to correct
-deployment-position errors or couples the two stages within a single coordinated
-mission, and neither compares against traditional planning methods.
+Qi et al. developed a forecast-path-correction model for multi-AUV TC tracking
+\citep{r26} and a near-surface multi-agent observation-planning framework
+\citep{r27}. The first uses a simplified two-dimensional simulation with
+idealized current fields, whereas the second is driven by Hinnamnor and six
+additional TC cases. Both focus on cooperative underwater observation by an AUV
+fleet. Neither study includes high-speed surface transit to correct
+deployment-position errors, couples the surface and subsurface stages within a
+single mission, or evaluates performance under different propulsion settings.
 
 Three questions remain. It is unclear whether MARL enables SUV fleets to track
 TCs under deployment uncertainty at the surface, while also enabling them to
@@ -285,15 +283,15 @@ It is also unclear whether surface tracking remains effective across fleet
 sizes and different geometric formations.
 Nevertheless, prior studies have covered only constrained TC cases, leaving
 unclear whether the methods remain effective for larger TC datasets with longer
-time spans and wider intensity ranges. The Datasets should also include more
+time spans and wider intensity ranges. The datasets should also include more
 realistic environmental data rather than a simplified and idealized setting.
 
 We therefore construct a combined atmosphere--ocean RL environment by aligning ERA5
 10 m winds, HYCOM currents at seven depths from 0 to 60 m, and TC tracks from
 IBTrACS.
 The 400-TC dataset is divided into 360 training TCs and
-40 held-out TCs. With the Datasets, we evaluate a centralized
-surface PPO controller that maps fleet-wide 10 m wind observations to one joint
+40 held-out TCs. With these datasets, we evaluate a centralized
+surface PPO controller that maps fleet-wide 10 m wind observations to the joint
 formation action, together with a shared-parameter subsurface IPPO controller
 that maps each SUV's local current history to an individual command every
 10 min. Surface controllers are evaluated at 100--800 km deployment offsets,
@@ -625,10 +623,10 @@ speed over the 0--60 m layer.
 Table~\ref{tab:data} details the products, variables, native grids, and temporal
 resolutions underlying the simulation environments.
 
-% Table 1: Environmental Datasets
+% Table 1: Environmental datasets
 \begin{table*}[htbp]
 \centering
-\caption{Datasets include ERA5 surface winds, HYCOM currents at seven depths,
+\caption{The datasets include ERA5 surface winds, HYCOM currents at seven depths,
 and IBTrACS best tracks for the 400-TC observation environment.}
 \label{tab:data}
 \resizebox{\textwidth}{!}{%
