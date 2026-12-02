@@ -1346,16 +1346,17 @@ illustrated in Fig.~\ref{fig:filter_path_comparison}, without filtering, the
 surface trajectories exhibit sawtooth-like detours, while filtering smooths them
 under the same policy and initial positions. The matched comparison evaluates the
 same trained surface actors on identical evaluation episodes
-(Appendix Table~\ref{tab:surface_control_ablations}). Without filtering, the vehicles
-travel longer paths and maintain a mean speed of about 11 m/s, which is close
+(Appendix Table~\ref{tab:surface_control_ablations}). Without filtering
+(\(\beta=0\)), the vehicles travel longer paths and maintain a mean speed of about 11 m/s, which is close
 to the 12 m/s upper bound. With the
 execution-layer filter (\(\beta=0.8\)), path length decreases by
 108.9--135.4 km and final tracking error by 12.2--32.0 km across fleet sizes.
 Thus, the proposed filter improves task performance while reducing vehicle
 path length.
 Moreover, mean speed and peak speed decrease.
-Hydrodynamic drag generally increases with vehicle speed. The lower mean and
-peak speeds are therefore consistent with reduced energy demand for the same task.
+As resistance increases with speed, the lower mean and peak speeds imply reduced
+energy demand to overcome resistance. It's worth mentioning that \(\beta=0.8\) was selected empirically, whereas \(\beta=1.0\) is
+impractical because a zero-initialized executed command remains zero.
 
 \begin{figure*}[p]
 \centering
