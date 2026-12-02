@@ -116,10 +116,15 @@ def main() -> None:
         for n in FLEETS
     ]
     handles += [
-        Line2D([0], [0], color="black", linestyle="-", label="$V_{max}$=20 m/s"),
-        Line2D([0], [0], color="black", linestyle="--", label="$V_{max}$=12 m/s"),
+        Line2D([0], [0], color="black", linestyle="-",
+               label=r"$V_{\max}=20$ m/s"),
+        Line2D([0], [0], color="black", linestyle="--",
+               label=r"$V_{\max}=12$ m/s"),
     ]
-    labels = [f"{n}-SUV" for n in FLEETS] + ["$V_{max}$=20 m/s", "$V_{max}$=12 m/s"]
+    labels = [f"{n}-SUV" for n in FLEETS] + [
+        r"$V_{\max}=20$ m/s",
+        r"$V_{\max}=12$ m/s",
+    ]
     fig.legend(
         handles,
         labels,
@@ -129,7 +134,7 @@ def main() -> None:
     )
     fig.suptitle(
         "Surface tracking performance across deployment error",
-        fontsize=14,
+        fontsize=16.5,
         fontweight="bold",
     )
     fig.savefig(OUT, bbox_inches="tight")

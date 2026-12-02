@@ -271,10 +271,11 @@ Qi et al. developed a forecast-path-correction model for multi-AUV TC tracking
 \citep{r26} and a near-surface multi-agent observation-planning framework
 \citep{r27}. The first uses a simplified two-dimensional simulation with
 idealized current fields, whereas the second is driven by Hinnamnor and six
-additional TC cases. Both focus on cooperative underwater observation by an AUV
-fleet. Neither study includes high-speed surface transit to correct
-deployment-position errors, couples the surface and subsurface stages within a
-single mission, or evaluates performance under different propulsion settings.
+additional TC cases and embraces inter-vehicle relationships. Both focus on
+cooperative underwater observation by an AUV fleet. Neither study considers SUVs
+as TC observation platforms capable of both surface and subsurface observation,
+enables the SUVs to plan in dynamic and nonlinear atmosphere--ocean
+environments, or evaluates performance under different propulsion settings.
 
 Three questions remain. It is unclear whether MARL enables SUV fleets to track
 TCs under deployment uncertainty at the surface, while also enabling them to
@@ -599,10 +600,8 @@ ERA5 supplies hourly zonal and meridional wind components at 10 m above the sea
 surface on a regular $0.25^\circ$ grid
 \footnote{The ERA5 download portal is
 \url{https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels}.}
-\citep{r37}. Wind speed and direction are calculated from
-$u_{10}$ and $v_{10}$. HYCOM supplies three-hourly zonal and meridional
-currents at ocean depths of 0, 10, 20, 30, 40, 50, and 60 m below the sea
-surface
+\citep{r37}. HYCOM supplies three-hourly zonal and meridional currents at seven
+depths from 0 to 60 m below the sea surface
 \footnote{\raggedright The HYCOM GLBy0.08 dataset is available at\newline
 \url{https://www.hycom.org/data/glby0pt08/};\newline
 the HYCOM ESPC-D-V02 dataset is available at\newline
@@ -613,15 +612,17 @@ provides TC time and center position at mostly 3 or 6 h intervals
 \footnote{The IBTrACS download portal is
 \url{https://www.ncei.noaa.gov/products/international-best-track-archive}.}
 \citep{r39}.
-Candidate systems were identified within
-$98.7^\circ$E--$171.6^\circ$E and $6.8^\circ$N--$56.7^\circ$N. The TC events
-span October 2007 to December 2025 UTC. The surface observations are 10 m wind
-speed and direction, encoded by \(u_{10}\), \(v_{10}\), and the derived speed.
+Table~\ref{tab:data} details the products, variables, native grids, and temporal
+resolutions underlying the simulation environments. These products are used to
+construct the candidate database, which contains TC events within
+$98.7^\circ$E--$171.6^\circ$E and $6.8^\circ$N--$56.7^\circ$N, spanning
+October 2007 to December 2025 UTC. Although a larger set of TC cases would
+improve algorithm training by covering more TC scenarios, this study uses only
+400 TCs. The surface observations are 10 m wind speed and direction, encoded by
+\(u_{10}\), \(v_{10}\), and the derived speed.
 The subsurface observations are the horizontal current velocity, represented
 by \(u_{\mathrm{water}}\) and \(v_{\mathrm{water}}\), and the derived current
 speed over the 0--60 m layer.
-Table~\ref{tab:data} details the products, variables, native grids, and temporal
-resolutions underlying the simulation environments.
 
 % Table 1: Environmental datasets
 \begin{table*}[htbp]
@@ -700,18 +701,21 @@ while the gridded environmental fields are sampled at the moving SUV locations.
 
 \subsection{Blue Whale-Class Platform Modeling}
 
-Each SUV is represented by a horizontal point-mass model with mode-dependent
-speed bounds and position updates from
+Each SUV is represented by a horizontal point-mass model, with separate speed
+limits for surface and subsurface operation and position updates from
 Eqs.~\eqref{eq:speed_constraint}--\eqref{eq:platform_motion}.
 Table~\ref{tab:platform} compares the public reference with the two main
 simulation configurations, corresponding to present and potential future
 platform capabilities. The 12 m/s surface limit is close to the 23 kn static-water
-value, approximately 11.83 m/s, reported in the engineering article
-\citep{r28}, while the 1.5 m/s submerged limit closely matches its 3 kn value.
-The 20 and 2.0 m/s limits represent a future-upgrade case.
+value of approximately 11.83 m/s reported by the reference to date
+\citep{r28}, while the 1.5 m/s subsurface limit closely matches its 3 kn value.
+The 20 and 2.0 m/s limits represent a future-upgrade case. This configuration
+is justified under the expectation that higher speeds yield more effective
+observation.
 
-The local current differs among the SUVs, so all surface SUVs are assigned a
-common ground velocity, thereby maintaining the formation.
+At the surface, the SUVs experience different local currents. However, the
+SUVs need to maintain their formation during the task and are assigned a common
+ground velocity.
 This choice also reflects that the surface speed limits are much higher than the
 TC-induced currents. Ocean-current compensation is therefore not included as a
 separate term in the surface position update. In contrast, the underwater
@@ -724,7 +728,7 @@ incorporate the observed current velocity when selecting actions.
 \begin{table*}[htbp]
 \centering
 \caption{Public Blue Whale reference and the two simulation configurations.
-Public-reference values are compiled from the Blue Whale engineering reference
+Public-reference values are sourced from the Blue Whale engineering reference
 \citep{r28} and launch report \citep{r64}. The current-platform column is a
 simple parameterization of the present-day reference platform, whereas the
 future-upgrade column represents higher surface and subsurface speed limits
@@ -735,10 +739,10 @@ for comparison.}
 \toprule
 Property & Public reference & Current-platform scenario & Future-upgrade scenario \\
 \midrule
-Surface speed & 23 kn, $\approx$11.83 m/s &
+Surface maximum speed & 23 kn, $\approx$11.83 m/s &
 12 m/s & 20 m/s \\
 
-Submerged speed & 3 kn, $\approx$1.54 m/s &
+Subsurface maximum speed & 3 kn, $\approx$1.54 m/s &
 1.5 m/s & 2.0 m/s \\
 
 Sampling depth & $\approx$60 m & 0--60 m, seven layers &
@@ -760,7 +764,7 @@ joint formation action that is applied to every SUV. At the subsurface, the
 SUVs cannot communicate, so one shared IPPO actor maps each
 SUV's own observation to an action. As the SUVs are homogeneous platforms, their
 experience is pooled within the subsurface stage and the network parameters are
-shared across SUVs. The two controller architectures are illustrated in
+shared across SUVs. The two controller architectures and their network structures are illustrated in
 Appendix Fig.~\ref{fig:ppo_ippo_architecture}.
 
 Algorithm~\ref{alg:ippo_training} outlines the training and deployment
@@ -886,8 +890,7 @@ Reward shaping is used to guide the SUV agents toward the intended surface and
 subsurface behaviors.
 The surface objective is to approach the moving TC and its high-wind region, and
 the subsurface objective is to sample regions with stronger currents.
-Appendix Table~\ref{tab:reward_parameters} lists the reward parameters. The
-surface reward is decomposed as
+The surface reward is decomposed as
 \begin{equation}
 r_i^{\mathrm{surf}}
 =r_i^{\mathrm{bound}}
@@ -897,7 +900,7 @@ r_i^{\mathrm{surf}}
 +r_i^{\mathrm{coast}}.
 \label{eq:surface_reward}
 \end{equation}
-The surface reward has five components:
+The surface reward has the following components:
 \begin{equation}
 \begin{aligned}
 r_i^{\mathrm{bound}}
@@ -918,7 +921,8 @@ Here, \(r_i^{\mathrm{bound}}\) penalizes distance to the TC center.
 is within \(d_{\mathrm{near}}\) of the TC center, \(r_i^{\mathrm{radius}}\)
 penalizes SUVs beyond
 \(R_{\mathrm{form}}\), and \(r_i^{\mathrm{action}}\) suppresses abrupt command
-changes. The surface reward therefore encourages the SUVs to approach the TC
+changes. Appendix Table~\ref{tab:reward_parameters} lists the reward parameters.
+The surface reward therefore encourages the SUVs to approach the TC
 while discouraging abrupt changes in their actions.
 
 The subsurface reward is decomposed as
@@ -930,7 +934,7 @@ r_i^{\mathrm{sub}}
 +r_i^{\mathrm{coast}}.
 \label{eq:sub_reward}
 \end{equation}
-The subsurface reward balances four components:
+The subsurface reward balances the following components:
 \begin{equation}
 \begin{aligned}
 r_i^{\mathrm{current}}
@@ -949,8 +953,8 @@ Here, \(r_i^{\mathrm{current}}\) rewards experienced current intensity,
 \(r_i^{\mathrm{prop}}\) limits propulsion magnitude, and
 \(r_i^{\mathrm{align}}\) rewards downstream motion. The subsurface objective
 therefore favors strong local currents and flow-aligned motion while limiting
-unnecessary propulsion. Both the surface and subsurface rewards include a
-coastal-safety component, \(r_i^{\mathrm{coast}}\), which is defined in
+unnecessary propulsion. Both the surface and subsurface rewards include an
+extra coastal-safety component, \(r_i^{\mathrm{coast}}\), which is defined in
 Eq.~\eqref{eq:coast}.
 
 \subsection{Coastal Safety and Action Smoothing}
@@ -969,8 +973,8 @@ r_i^{\mathrm{coast}}=
 \end{cases}
 \label{eq:coast}
 \end{equation}
-where $D_i=D(\mathbf{x}_{i,k+1})$ is the offshore distance,
-with $D_i=0$ on land, and $P_{\mathrm{land}}$ and $W_b$ are positive penalty
+where $D_i=D(\mathbf{x}_{i,k+1})$ is the offshore distance, and
+$P_{\mathrm{land}}$ and $W_b$ are positive penalty
 coefficients. This soft penalty shapes the learned trajectory away from the
 coastline.
 
@@ -997,9 +1001,9 @@ The surface task aims to approach the TC continuously when the initial
 deployment has a position error. The primary surface metric is the final
 tracking error, equal to the terminal distance between the formation center and
 the TC center. It primarily measures the effectiveness of surface task
-completion. As reinforcement learning training is stochastic, we repeated
-both surface and subsurface experiments with ten distinct random seeds, each
-producing an independently trained policy.
+completion. As reinforcement learning training yields stochastic results,
+we repeated both surface and subsurface experiments with ten distinct random
+seeds, each producing an independently trained policy.
 Each 300--500 km TC trajectory segment introduced in
 Section~\ref{subsec:segmentation} corresponds to one complete episode.
 For episode \(e\) at decision step \(k\), the formation center is
@@ -1042,10 +1046,12 @@ V_{\mathrm{wind},e}
 \end{equation}
 A larger value indicates stronger wind at termination. Since ERA5 may
 underestimate real TC winds, this metric supports within-dataset comparison
-rather than an in-situ measurement. Metrics are first reduced to the episode
-median for each independently trained policy and then summarized by the mean
-and sample standard deviation across the ten policies trained with distinct
-random seeds. Deterministic planners report the median over paired episodes.
+rather than an in-situ measurement. The above two metrics are first reduced to
+the episode median for each independently trained policy and then summarized by
+the mean and sample standard deviation across the ten policies trained with
+distinct random seeds. Traditional planners are deterministic and produce
+identical results in every run. We therefore do not repeat them across random
+seeds and report the median over paired episodes from a single run.
 
 After the surface task is completed, the SUVs descend to different depths. TCs
 induce stronger subsurface current fields, so the underwater objective is to
@@ -1089,10 +1095,11 @@ A_{\mathrm{H}}(p,q)=
 \end{equation}
 where \(\varphi_{p,q}\) is the cell-center latitude.
 
-Repeated visits do not increase \(C_e(z)\), which measures spatial extent but
-not current intensity. Conversely, a mean-current metric can reward repeated
-sampling of a high-current position without accounting for spatial breadth. We
-therefore define current-weighted coverage
+Accordingly, \(C_e(z)\) measures how broadly the fleet samples the subsurface
+field, but it does not reflect the intensity of the sampled currents. In
+contrast, the fleet-mean experienced current \(\bar V_{i,e}(z)\) can reward
+repeated sampling of a high-current position without accounting for spatial
+breadth. We therefore define current-weighted coverage
 \begin{equation}
 \mathcal{C}_{\mathrm{w},e}(z)=
 \sum_{(p,q)\in\mathcal{U}_e(z)}
@@ -1115,7 +1122,7 @@ route, executes the first action, and refreshes the plan every 15 decisions. The
 lawnmower planner follows prescribed parallel coverage legs with phase offsets
 between vehicles and requires no environmental value map. The information-greedy
 planner evaluates eight candidate unit actions and selects the one with the
-largest predicted local wind or current value plus the coastal preference.
+largest predicted local wind or current value.
 
 To evaluate all planners under the same environmental conditions as the RL
 methods, no planner observes the TC center, the complete reanalysis field, or
@@ -1160,9 +1167,9 @@ Colors distinguish fleet sizes; solid and dashed lines distinguish
 \end{figure*}
 
 As shown in Fig.~\ref{fig:surface_trajectory_evolution}, for a four-SUV MATMO
-(2025) case with \(V_{\max}=20\) m/s and an initial 400 km deployment error,
-the RL policy reduces the formation-center error from 400.0 to 8.4 km within
-12.5 h using the shared surface-wind observations. The TC trajectory and the induced
+(2025) case with \(V_{\max}=20\) m/s configuration, the RL policy reduces the
+formation-center error from 400.0 to 8.4 km within 12.5 h using the shared
+surface-wind observations. The TC trajectory and the induced
 wind field continue to evolve over time, showing that the policy does
 not follow a static plan or a precomputed path. Instead, it repeatedly adjusts
 the fleet motion according to the changing observations. Appendix
@@ -1170,9 +1177,12 @@ Fig.~\ref{fig:surface_trajectory_matrix} further extends this case to fleets of
 4, 8, 12, and 16 SUVs and deployment radii from 100 to 800 km. Across these
 conditions, the policy guides the fleets into the TC core wind region and
 acquires wind-speed observations near the center, providing the near-center
-fleet state required for the subsequent subsurface sampling task. These results
-indicate that our method remains effective across different deployment errors
-and fleet sizes.
+fleet state required for the subsequent subsurface sampling task. Compared with
+the 400 km case in Fig.~\ref{fig:surface_trajectory_evolution}, the 800 km
+deployment error is more challenging because the fleet must correct a larger
+tracking offset while receiving weaker observation signals. Nevertheless, the
+fleet still performs well under this condition. These results indicate that our
+method remains effective across different deployment errors and fleet sizes.
 
 Fig.~\ref{fig:surface_vmax_comparison} further compares the final tracking error and
 final sensed wind speed of fleets with 4 to 16 SUVs at two maximum speeds and
@@ -1496,10 +1506,10 @@ Platform speed limit &
 \multicolumn{2}{c}{\makecell{Segments not exceeding\\platform speed (\%)}} &
 \multicolumn{2}{c}{\makecell{Segments exceeding\\platform speed (\%)}} &
 \multicolumn{2}{c}{Interpretation} \\
-1.5 m/s submerged & \multicolumn{2}{c}{0.2\%} &
+1.5 m/s subsurface & \multicolumn{2}{c}{0.2\%} &
 \multicolumn{2}{c}{99.8\%} &
 \multicolumn{2}{l}{local subsurface sampling} \\
-2.0 m/s submerged & \multicolumn{2}{c}{0.8\%} &
+2.0 m/s subsurface & \multicolumn{2}{c}{0.8\%} &
 \multicolumn{2}{c}{99.2\%} &
 \multicolumn{2}{l}{local subsurface sampling} \\
 12 m/s surface & \multicolumn{2}{c}{80.2\%} &
