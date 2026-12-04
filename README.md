@@ -16,9 +16,24 @@ Cyclones Using Submersible Unmanned Vessels**.
 
 <img src="paper/figures/Fig2_RL_Agent_Environment_Loop_MLP.png" alt="Closed-loop SUV fleet and atmosphere-ocean environment" width="900">
 
-### Actor-critic architecture
+### Actor-critic architecture (Figure C.1)
 
-<img src="paper/figures/FigC1_PPO_IPPO_Architecture.png" alt="PPO and shared-parameter IPPO actor-critic architecture" width="900">
+<p align="center">
+  <img src="paper/figures/FigC1_PPO_IPPO_Architecture.png"
+       alt="Figure C.1: PPO and shared-parameter IPPO actor-critic architecture, including the network topology and Tanh activation"
+       width="900">
+</p>
+
+<p align="center"><em>Figure C.1: PPO actor–critic architecture.
+(a) Centralized surface PPO uses the shared fleet observation to output a
+common action for the surface SUV formation.
+(b) Decentralized shared-parameter subsurface IPPO uses each SUV's local
+observation and outputs actions independently. The SUVs share actor and critic
+weights and sum their individual value estimates into a team value.
+In both panels, the reward function is fed back to the PPO update.
+(c) The actor and critic each use two 256-unit hidden layers with Tanh
+activation, whose function is illustrated on the right.</em><br>
+<a href="paper/figures/FigC1_PPO_IPPO_Architecture.pdf">Open the vector PDF</a></p>
 
 ### Surface tracking
 
