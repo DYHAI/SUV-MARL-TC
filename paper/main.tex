@@ -133,7 +133,7 @@ multiple SUVs. Coordinated control policies are formed through simulation-based
 multi-agent reinforcement learning. The environmental datasets align ERA5 10 m winds and
 HYCOM currents at
 seven depths from 0 to 60 m with IBTrACS tracks for 400 western North Pacific
-TCs. At the surface, a centralized PPO controller maps fleet-wide 10 m wind
+TCs. At the surface, a centralized PPO policy maps fleet-wide 10 m wind
 observations to joint formation
 commands for 4--16 SUVs. Underwater, a shared-parameter IPPO policy maps each
 SUV's local current history to an individual command every 10 min. We compare
@@ -295,12 +295,12 @@ We therefore construct a combined atmosphere--ocean RL environment by aligning E
 IBTrACS.
 The 400-TC dataset is divided into 360 training TCs and
 40 held-out TCs. With these datasets, we evaluate a centralized
-surface PPO controller that maps fleet-wide 10 m wind observations to the joint
-formation action, together with a shared-parameter subsurface IPPO controller
+surface PPO policy that maps fleet-wide 10 m wind observations to the joint
+formation action, together with a shared-parameter subsurface IPPO policy
 that maps each SUV's local current history to an individual command every
-10 min. Surface controllers are evaluated at 100--800 km deployment offsets,
-and subsurface controllers are evaluated at seven depths. Both surface and
-subsurface controllers are compared under two speed settings. We also compare
+10 min. Surface policies are evaluated at 100--800 km deployment offsets,
+and subsurface policies are evaluated at seven depths. Both surface and
+subsurface policies are compared under two speed settings. We also compare
 the MARL method with artificial potential field,
 receding-horizon A*, lawnmower coverage, and information-greedy planners under
 matched observation conditions and evaluation episodes.
@@ -584,7 +584,7 @@ The heading vector is
 We assume that the surface fleet contains \(N\) SUVs. At the surface,
 $\mathbf{s}_{k}\in\mathbb{R}^{3N}$ stacks the normalized 10 m
 wind speed and the two wind components $u_{10}$ and $v_{10}$ observed by all
-$N$ SUVs. The centralized surface controller operates on
+$N$ SUVs. The centralized surface policy operates on
 \(\mathbf{o}_{k}=[\mathbf{s}_{k},\mathbf{v}_{0,k},\mathbf{d}_{0,k}]\), where
 the index \(0\) denotes a designated reference SUV. The complete surface observation
 therefore has dimension \(3N+4\).
@@ -782,7 +782,7 @@ joint formation action that is applied to every SUV. At the subsurface, the
 SUVs cannot communicate, so one shared IPPO actor maps each
 SUV's own observation to an action. As the SUVs are homogeneous platforms, their
 experience is pooled within the subsurface stage and the network parameters are
-shared across SUVs. The two controller architectures and their network structures are illustrated in
+shared across SUVs. The two policy architectures and their network structures are illustrated in
 Appendix Fig.~\ref{fig:ppo_ippo_architecture}.
 
 Algorithm~\ref{alg:ippo_training} outlines the training and deployment
@@ -848,8 +848,8 @@ shared-parameter subsurface policies}
   \STATE Compute GAE advantages and update the actor and critic with the
   clipped PPO objective
 \ENDFOR
-\STATE Freeze the policies and deploy the central surface controller or the
-shared per-SUV underwater controller according to the stage
+\STATE Freeze the policies and deploy the central surface policy or the
+shared per-SUV underwater policy according to the stage
 \FOR{each deployment episode}
   \STATE Generate and execute the common surface command from
   \(\pi_{\theta_{\mathrm{s}}}\), or each local underwater command from
@@ -1901,7 +1901,7 @@ Each seed defines an independently trained policy. \\
 \renewcommand{\arraystretch}{1.40}
 \begingroup
 \captionsetup{justification=raggedright,singlelinecheck=false}
-\captionof{table}{Surface and subsurface reward, controller, motion, and
+\captionof{table}{Surface and subsurface reward, policy, motion, and
 coastal-safety parameters.}
 \endgroup
 \label{tab:reward_parameters}
@@ -1910,7 +1910,7 @@ coastal-safety parameters.}
 \toprule
 Parameter & Symbol & Value & Description \\
 \midrule
-\multicolumn{4}{l}{\textbf{Panel A. Surface reward and controller parameters}} \\
+\multicolumn{4}{l}{\textbf{Panel A. Surface reward and policy parameters}} \\
 Proximity-cost distance cap & $D_{\max}$ & 300 km &
 Caps proximity-cost gradients for distant initial deployments. \\
 Distance normalization scale & $D_{\mathrm{scale}}$ & 100 km &
