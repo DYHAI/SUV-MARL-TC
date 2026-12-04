@@ -108,8 +108,8 @@ Tropical Cyclones With Submersible Unmanned Vessels}}
 \author[1,2]{\hspace*{0.33em}Fangzheng Qi}[orcid=0009-0008-5974-7447]
 \author[1,2]{\hspace*{0.33em}Wenlei Peng}
 
-\address[1]{School of Oceanography, Shanghai Jiao Tong University, Shanghai, 200030, China}
-\address[2]{State Key Laboratory of Satellite Ocean Environment Dynamics, Second Institute of Oceanography, Ministry of Natural Resources, Hangzhou, 310012, China}
+\address[1]{State Key Laboratory of Satellite Ocean Environment Dynamics, Second Institute of Oceanography, Ministry of Natural Resources, Hangzhou, 310012, China}
+\address[2]{School of Oceanography, Shanghai Jiao Tong University, Shanghai, 200030, China}
 \address[3]{Institute of Automation Chinese Academy of Sciences, Beijing, 100190, China}
 \address[4]{Southern Marine Science and Engineering Guangdong Laboratory, Zhuhai, 519082, China}
 \fntext[1]{These authors contributed equally to this work.}
@@ -232,7 +232,7 @@ Fig.~\ref{fig:system_architecture} illustrates the distinct surface
 wind-sampling and subsurface current-sampling modes. At the surface, it observes
 10 m winds and draws on these observations to approach the moving TC. Once the
 fleet reaches a sufficiently close range to the TC, the SUVs begin their
-descent. After descent, four SUVs at each prescribed depth seek the strongest
+descent. After descent, four SUVs at each observation depth seek the strongest
 observable current.
 
 \begin{figure*}[htbp]
@@ -316,7 +316,7 @@ stage, the centralized actor $\pi_{\theta_{\mathrm{s}}}$ maps the common
 surface observations to a joint formation action that guides the fleet toward
 the high-wind and strong-current region around the TC center. Once the surface
 task is completed, each SUV is assumed to
-reach the prescribed depth and enter the subsurface stage. Each SUV then takes its
+reach its assigned depth and enter the subsurface stage. Each SUV then takes its
 local current-history observation as input to the shared underwater actor
 $\pi_{\theta_{\mathrm{u}}}$, adjusts its motion independently, and collects
 subsurface environmental observations.}
@@ -329,22 +329,37 @@ subsurface environmental observations.}
 
 This study addresses cooperative observation of atmospheric and oceanic
 variables by an SUV fleet in a moving TC environment. We refer to the problem
-as the surface--subsurface two-stage observation task. During deployment, the
-fleet is positioned relative to the forecast TC center. The residual position
-error of that forecast is represented by a random displacement between the
-fleet center and the true TC center. During surface training, the displacement
-radius is sampled uniformly over \(0\le r\le 800\) km, with the bearing sampled
-uniformly over \([0,2\pi)\).
-Evaluation covers the prescribed radii 100, 200, 400, 600, and 800 km with random
-bearings and no retraining.
+as the surface--subsurface two-stage observation task. During surface deployment, the
+fleet is positioned relative to the forecast TC center. However, an error
+remains between the forecast TC center and the true TC center. Reportedly, such
+an error can reach several hundred kilometers at long lead times. In 2017, the 120 h mean errors of five official
+western North Pacific agencies were 347.2--423.0 km, whereas one global model
+reached 811.5 km \citep{r67}. Abnormal 48 h errors above 1000 km have also been
+documented \citep{r68}.
 
-The SUVs first track the moving TC through shared wind observations and
-coordinated propulsion, with a policy decision every 10 minutes. The surface
-objective is to approach the TC center as closely as possible. During surface
-transit, the fleet must reduce the unknown initial offset while compensating
-for TC motion during the episode. As neither the true center nor the
-future track is observed, the fleet must infer the approach direction from
-sequential wind measurements.
+Thus, we introduce a random displacement between the fleet center and the true
+TC center to represent forecast-center errors. During surface training, the displacement radius is sampled uniformly
+over \(0\le r\le 800\) km. The 800 km radius is defined as the
+assumed upper bound for TC-center forecast errors, while larger errors
+may still occur in reality.
+Evaluation uses the radii of 100, 200, 400, 600, and 800 km. These
+distances are used to examine how the task performance of each vehicle evolves
+with increasing deployment error induced by TC-center forecast errors. This
+analysis also indicates how improved TC-track forecasts would affect and
+facilitate the observation task. Moreover,
+during both training and evaluation, the SUVs are deployed around the TC centre
+at a random bearing
+to represent directional uncertainty.
+
+In the surface task, the SUVs need to reduce the unknown deployment error introduced
+above while tracking the moving TC. They require environmental observations to
+make decisions. Wind speed represents one of the environmental variables most
+closely associated with TCs. Winds generated by the TC exhibit a radial
+structure, rising from the eye to the radius of maximum wind and subsequently
+decreasing with increasing radial distance \citep{r69}. We therefore adopt the observed surface wind field
+as the SUVs' sensing input. The fleet uses sequential local wind observations to infer the
+approach direction, reduce the unknown deployment error, and approach the TC
+center as closely as possible.
 
 At the end of the surface stage, the formation approaches the TC center before
 beginning its descent and sampling at different depths. However, the SUVs do
@@ -353,7 +368,7 @@ continues to move during descent. We therefore model each
 SUV as beginning its dive at a random position within 200 km of the TC center.
 This radius represents a combined deployment-error bound that accounts for both
 tracking error and TC motion during descent. Each SUV then performs local
-current-guided sampling at seven prescribed depths from 0 to 60 m. At each
+current-guided sampling at seven observation depths from 0 to 60 m. At each
 depth, four SUVs are assigned, and their performance is evaluated.
 
 \subsection{Cooperative POMDP Formulation}\label{subsec:decpomdp}
@@ -850,43 +865,6 @@ As an on-policy method, PPO also avoids a replay buffer, which reduces memory
 demand and supports parallel environment training. Network and training
 hyperparameters are reported in Appendix Table~\ref{tab:ippo_hyperparams}.
 
-\begin{table*}[t]
-\centering
-\caption{Algorithm comparison of centralized surface PPO, shared-parameter
-subsurface IPPO, SAC, and TD3 on matched surface and subsurface tasks.
-Each algorithm is trained for two independent runs and
-$2\times10^6$ environment steps per run. Surface and subsurface values are
-episode medians within each run, followed by the mean $\pm$ sample standard
-deviation across the two runs.}
-\label{tab:algorithm_comparison}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{minipage}[t]{0.49\textwidth}
-\centering\textbf{(a) Surface: 8 SUVs, 12 m/s, 400 km}\\
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-Algorithm & Final error (km) & Final wind (m/s) & Path (km) \\
-\midrule
-Centralized PPO & $96.9\pm5.4$ & $10.71\pm0.18$ & $534.2\pm18.3$ \\
-SAC & $105.3\pm6.8$ & $10.57\pm0.21$ & $506.8\pm23.0$ \\
-TD3 & $108.9\pm0.9$ & $10.16\pm0.24$ & $499.0\pm31.4$ \\
-\bottomrule
-\end{tabular*}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}
-\centering\textbf{(b) Subsurface: 30 m, 1.5 m/s}\\
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-Algorithm & Current (m/s) & Coverage (km$^2$) & Path (km) \\
-\midrule
-IPPO & $0.408\pm0.007$ & $4310.5\pm17.2$ & $129.95\pm0.01$ \\
-SAC & $0.401\pm0.006$ & $3976.4\pm13.8$ & $122.94\pm0.60$ \\
-TD3 & $0.403\pm0.002$ & $4062.8\pm44.2$ & $127.49\pm0.63$ \\
-\bottomrule
-\end{tabular*}
-\end{minipage}
-\end{table*}
-
 \subsection{Surface and Subsurface Reward Design}
 
 Reward shaping is used to guide the SUV agents toward the intended surface and
@@ -958,8 +936,12 @@ Here, \(r_i^{\mathrm{current}}\) rewards experienced current intensity,
 therefore favors strong local currents and flow-aligned motion while limiting
 unnecessary propulsion. Both the surface and subsurface rewards include an
 extra coastal-safety component, \(r_i^{\mathrm{coast}}\), which is defined in
-Eq.~\eqref{eq:coast}.
+Eq.~\eqref{eq:coast}. These reward terms are further used to compute
+generalized advantage estimation (GAE) advantages, which drive updates to the
+policy and value networks and ultimately improve the learned control policy.
 
+\clearpage
+\suppressfloats[t]
 \subsection{Coastal Safety and Action Smoothing}
 \label{subsec:coastal_smoothing}
 
@@ -967,6 +949,7 @@ To prevent the SUVs from entering land during the surface and subsurface stages,
 we apply a distance-based coastal penalty. A vehicle inside land incurs the
 constant penalty \(P_{\mathrm{land}}=20\), and a vehicle within the buffer distance
 \(D_{\mathrm{buf}}\) receives
+
 \begin{equation}
 r_i^{\mathrm{coast}}=
 \begin{cases}
@@ -1113,6 +1096,44 @@ where \(\mathcal{U}_e(z)\) contains the unique cells visited at depth \(z\)
 and \(\bar V_{e,p,q}(z)\) is the mean current speed recorded in cell
 \((p,q)\). The metric increases with both sampled area and current speed within
 that area.
+
+\begin{table*}[t!]
+\centering
+\caption{Algorithm comparison of centralized surface PPO, shared-parameter
+subsurface IPPO, SAC, and TD3 on matched surface and subsurface tasks.
+Each algorithm is trained for two independent runs and
+$2\times10^6$ environment steps per run. Surface and subsurface values are
+episode medians within each run, followed by the mean $\pm$ sample standard
+deviation across the two runs.}
+\label{tab:algorithm_comparison}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{minipage}[t]{0.49\textwidth}
+\centering\textbf{(a) Surface: 8 SUVs, 12 m/s, 400 km}\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Algorithm & Final error (km) & Final wind (m/s) & Path (km) \\
+\midrule
+Centralized PPO & $96.9\pm5.4$ & $10.71\pm0.18$ & $534.2\pm18.3$ \\
+SAC & $105.3\pm6.8$ & $10.57\pm0.21$ & $506.8\pm23.0$ \\
+TD3 & $108.9\pm0.9$ & $10.16\pm0.24$ & $499.0\pm31.4$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering\textbf{(b) Subsurface: 30 m, 1.5 m/s}\\
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Algorithm & Current (m/s) & Coverage (km$^2$) & Path (km) \\
+\midrule
+IPPO & $0.408\pm0.007$ & $4310.5\pm17.2$ & $129.95\pm0.01$ \\
+SAC & $0.401\pm0.006$ & $3976.4\pm13.8$ & $122.94\pm0.60$ \\
+TD3 & $0.403\pm0.002$ & $4062.8\pm44.2$ & $127.49\pm0.63$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table*}
+
 \subsection{Traditional Planning Baselines}\label{subsec:classical_planning}
 
 We compare against four non-learned planners as secondary references
@@ -1122,7 +1143,7 @@ information-greedy planner. The artificial-potential-field planner moves along t
 local gradient of observed wind or current speed. The receding-horizon A*
 planner builds an online local value map, re-plans a three-step minimum-cost
 route, executes the first action, and refreshes the plan every 15 decisions. The boustrophedon
-lawnmower planner follows prescribed parallel coverage legs with phase offsets
+lawnmower planner follows parallel coverage legs with phase offsets
 between vehicles and requires no environmental value map. The information-greedy
 planner evaluates eight candidate unit actions and selects the one with the
 largest predicted local wind or current value.
@@ -1303,6 +1324,17 @@ broader regions of stronger subsurface currents.
 \subsection{Formation Geometry}
 \label{subsec:formation_comparison}
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig5_Formation_Comparison.pdf}
+\caption{Formation comparison during surface tracking in MATMO (2025) for ring,
+line, grid, and V-shaped formations with eight SUVs at the surface speed
+limit \(V_{\max}=12\) m/s. All layouts share the same
+mean radius of 100 km. The formation center is deployed at a distance of 400 km
+from the TC center on a randomly selected bearing.}
+\label{fig:formation_comparison}
+\end{figure*}
+
 The preceding surface experiments focus on the ring formation, although a fleet
 can also form lines, grids, or V shapes. Their effects on the task and
 whether the same learned framework remains effective with each arrangement had
@@ -1329,19 +1361,19 @@ experiments. In practice, alternative formations can still be selected
 according to mission requirements, and our RL method remains effective across
 different formation geometries.
 
-\begin{figure*}[p]
-\centering
-\includegraphics[width=\textwidth]{figures/Fig5_Formation_Comparison.pdf}
-\caption{Formation comparison during surface tracking in MATMO (2025) for ring,
-line, grid, and V-shaped formations with eight SUVs at the surface speed
-limit \(V_{\max}=12\) m/s. All layouts share the same
-mean radius of 100 km. The formation center is deployed at a distance of 400 km
-from the TC center on a randomly selected bearing.}
-\label{fig:formation_comparison}
-\end{figure*}
-
 \subsection{Action Smoothing}
 \label{subsec:filtering}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig6_Filter_Path_Comparison.pdf}
+\caption{Execution-layer filtering on the MATMO (2025) segment for surface paths
+of four SUVs at the surface speed limit \(V_{\max}=12\) m/s. The
+formation center is deployed 400 km from the TC center. The left panel shows the
+raw command, whereas the right panel applies the \(\beta=0.8\) low-pass filter.
+}
+\label{fig:filter_path_comparison}
+\end{figure*}
 
 We define the low-pass command filter that produces the smoothed surface paths
 in Section~\ref{subsec:coastal_smoothing} and Eq.~\eqref{eq:filter}. As
@@ -1360,17 +1392,6 @@ Moreover, mean speed and peak speed decrease.
 As drag increases with speed, the lower mean and peak speeds imply reduced
 energy demand to overcome resistance. It's worth mentioning that \(\beta=0.8\) was selected empirically, whereas \(\beta=1.0\) is
 impractical because a zero-initialized executed command remains zero.
-
-\begin{figure*}[p]
-\centering
-\includegraphics[width=\textwidth]{figures/Fig6_Filter_Path_Comparison.pdf}
-\caption{Execution-layer filtering on the MATMO (2025) segment for surface paths
-of four SUVs at the surface speed limit \(V_{\max}=12\) m/s. The
-formation center is deployed 400 km from the TC center. The left panel shows the
-raw command, whereas the right panel applies the \(\beta=0.8\) low-pass filter.
-}
-\label{fig:filter_path_comparison}
-\end{figure*}
 
 \subsection{Extreme Cases}
 \label{subsec:extreme_cases}
@@ -1435,7 +1456,7 @@ surface winds, HYCOM subsurface currents, and TC tracks from IBTrACS.
 At the surface, the SUV formation approached the moving TC under deployment
 uncertainty with shared wind observations. Under the higher-speed configuration,
 the fleet reached a lower final tracking error under different deployment errors, and
-this improvement became more pronounced at larger initial offsets. It also
+this improvement became more pronounced at larger deployment errors. It also
 maintained a higher final mean wind speed.
 Low-pass filtering reduces SUV path length and peak speed while achieving lower
 tracking error. The ring, line, grid, and V-shaped formations are

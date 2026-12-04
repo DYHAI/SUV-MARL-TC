@@ -58,14 +58,7 @@ from code.surface.surface_wind_env import load_storm  # noqa: E402
 
 DOC = ROOT / "paper"
 OUT = DOC / "figures" / "FigB2_Limitations_Cases.pdf"
-MODEL = (
-    ROOT
-    / "runs"
-    / "official"
-    / "models"
-    / "surface_primary_circle"
-    / "surface_n4_v12_s0.zip"
-)
+MODEL = ROOT / "runs" / "surface" / "models" / "surface_n4_v12_s0.zip"
 DEPLOY_KM = 800.0
 BETA = 0.8
 COMMON_LON_SPAN_DEG = 27.0
@@ -356,7 +349,7 @@ def draw_snapshot(ax, result, case, frame, extent):
         ax.scatter(
             [traj[-1, 0]],
             [traj[-1, 1]],
-            s=22,
+            s=62,
             facecolors="#1F5A99",
             edgecolors="white",
             linewidths=0.55,
@@ -366,7 +359,7 @@ def draw_snapshot(ax, result, case, frame, extent):
         ax.scatter(
             trajectories[0, :, 0],
             trajectories[0, :, 1],
-            s=32,
+            s=82,
             facecolors="white",
             edgecolors="#1F5A99",
             linewidths=0.8,
@@ -376,7 +369,7 @@ def draw_snapshot(ax, result, case, frame, extent):
         ax.scatter(
             trajectories[-1, :, 0],
             trajectories[-1, :, 1],
-            s=34,
+            s=92,
             marker="^",
             facecolors="#1F5A99",
             edgecolors="white",
@@ -478,6 +471,8 @@ def draw_snapshot(ax, result, case, frame, extent):
             )
         )
         metrics_text += f"\nPRAPIROON distance: {other_distance:.0f} km"
+    if frame == 0:
+        metrics_text += "\n" + r"$V_{\max}=12$ m/s"
     ax.text(
         0.02,
         0.02,
@@ -586,16 +581,16 @@ def main():
     handles = [
         Line2D([0], [0], marker="o", color="#1F5A99", linestyle="None",
                markerfacecolor="white", markeredgewidth=1.0,
-               markersize=6, label="Initial SUV position"),
+               markersize=12, label="Initial SUV position"),
         Line2D([0], [0], marker="^", color="#1F5A99", linestyle="None",
                markerfacecolor="#1F5A99", markeredgecolor="white",
-               markersize=6, label="Final SUV position"),
+               markersize=12, label="Final SUV position"),
         Line2D(
             [0],
             [0],
             color="#E63946",
             lw=1.5,
-            label="Target TC track/core",
+            label="Target TC track/center",
         ),
         Line2D([0], [0], color="#F28E2B", lw=1.4, linestyle="--",
                label="Competing TC track"),
@@ -605,6 +600,7 @@ def main():
         loc="outside upper center",
         ncol=4,
         frameon=False,
+        # Already matches Figure 5 at manuscript width after scaling.
         fontsize=24.0,
         borderaxespad=0.0,
     )

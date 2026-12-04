@@ -52,32 +52,29 @@ SURFACE_MODEL = Path(
     os.environ.get(
         "SURFACE_MODEL_DIR",
         ROOT
-        / "constrained_dynamics_experiments"
-        / "models"
-        / "surface_primary_circle",
+        / "runs"
+        / "surface"
+        / "models",
     )
 ) / "surface_n8_v12_s0.zip"
 UNDERWATER_MODEL = (
-    ROOT
-    / "constrained_dynamics_experiments"
-    / "models"
-    / "underwater_primary"
-    / "uw_d30_v1.5_s0.zip"
+    ROOT / "runs" / "underwater" / "models" / "uw_d30_v1.5_s0.zip"
 )
-STORM = "MATMO_2025"
-STORM_T0 = 561
+STORM = "KROSA_2025"
+STORM_T0 = 488
 SEED = 917
-DEPLOY_RADIUS_KM = 400.0
+DEPLOY_RADIUS_KM = 800.0
 DEPTH_M = 30.0
 METHODS = (
-    ("IPPO", "ippo"),
+    ("Decentralized IPPO", "ippo"),
     ("Potential field", "potential"),
     ("Receding-horizon A*", "astar"),
     ("Lawnmower", "coverage"),
     ("Information greedy", "greedy"),
 )
 COLORS = {
-    "IPPO": "#1f77b4",
+    "Centralized PPO": "#1f77b4",
+    "Decentralized IPPO": "#1f77b4",
     "Potential field": "#d95f02",
     "Receding-horizon A*": "#2ca02c",
     "Lawnmower": "#9467bd",
@@ -292,6 +289,14 @@ def draw_field(ax, env, t: int, xlim, ylim, label: str, norm):
     ax.set_ylim(ylim)
     ax.set_aspect("equal", adjustable="box")
     ax.grid(color="white", alpha=0.14, linewidth=0.4)
+    # Keep every panel boundary above the rasterized field and contour layers.
+    # Otherwise the top spine can disappear where pcolormesh reaches the axes
+    # boundary, producing a white strip above the map.
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_edgecolor("#15324a")
+        spine.set_linewidth(1.0)
+        spine.set_zorder(20)
     ax.set_xlabel(label)
     return mesh
 
@@ -310,6 +315,9 @@ def plot_row(
     min_half_span_km: float | None = None,
     min_width_km: float | None = None,
     min_height_km: float | None = None,
+    box_aspect: float | None = None,
+    title_fontsize: float = 9.4,
+    metric_fontsize: float = 7.4,
 ):
     all_xy = []
     for _name, xy, *_rest in results:
@@ -347,6 +355,18 @@ def plot_row(
             center = 0.5 * (ylim[0] + ylim[1])
             half = 0.5 * float(min_height_km)
             ylim = (center - half, center + half)
+    if box_aspect is not None:
+        target_ratio = 1.0 / float(box_aspect)
+        span_x = xlim[1] - xlim[0]
+        span_y = ylim[1] - ylim[0]
+        if span_x / span_y < target_ratio:
+            center = 0.5 * (xlim[0] + xlim[1])
+            half = 0.5 * span_y * target_ratio
+            xlim = (center - half, center + half)
+        else:
+            center = 0.5 * (ylim[0] + ylim[1])
+            half = 0.5 * span_x / target_ratio
+            ylim = (center - half, center + half)
     field_values = [
         sample_field(result[3], result[4], xlim, ylim)[2]
         for result in results
@@ -370,12 +390,14 @@ def plot_row(
             "TC-relative east (km)",
             norm,
         )
+        if box_aspect is not None:
+            ax.set_box_aspect(float(box_aspect))
         for i in range(xy.shape[1]):
             ax.plot(
                 xy[:, i, 0],
                 xy[:, i, 1],
                 color=COLORS[name],
-                linewidth=1.35,
+                linewidth=1.0,
                 alpha=0.94,
                 solid_capstyle="round",
                 zorder=4,
@@ -389,7 +411,7 @@ def plot_row(
                     arrowprops=dict(
                         arrowstyle="-|>",
                         color=COLORS[name],
-                        lw=1.2,
+                        lw=0.9,
                         mutation_scale=9,
                         shrinkA=0,
                         shrinkB=0,
@@ -402,8 +424,8 @@ def plot_row(
                 facecolor="white",
                 edgecolor=COLORS[name],
                 marker="o",
-                s=40,
-                linewidth=1.0,
+                s=15,
+                linewidth=0.85,
                 zorder=5,
             )
             ax.scatter(
@@ -412,8 +434,8 @@ def plot_row(
                 facecolor=COLORS[name],
                 edgecolor="white",
                 marker="^",
-                s=44,
-                linewidth=0.85,
+                s=18,
+                linewidth=0.7,
                 zorder=6,
             )
         ax.scatter([0], [0], marker="*", s=155, color="#d62728", zorder=7)
@@ -438,12 +460,24 @@ def plot_row(
             ),
             zorder=10,
         )
+        metric_lines = score_text.count("\n") + 1
         ax.set_title(
-            f"{name}\n{score_text}",
-            fontsize=7.4,
-            fontweight="bold",
+            name,
+            fontsize=title_fontsize,
+            fontweight="normal",
             linespacing=1.18,
-            pad=3.5,
+            pad=5.0 + 9.0 * metric_lines,
+        )
+        ax.text(
+            0.5,
+            1.015,
+            score_text,
+            transform=ax.transAxes,
+            ha="center",
+            va="bottom",
+            fontsize=metric_fontsize,
+            linespacing=1.18,
+            clip_on=False,
         )
         if hide_upper_x and index < 3:
             ax.tick_params(labelbottom=False)
@@ -473,9 +507,10 @@ def main():
         env = type("SurfaceField", (), {})()
         env.d = d
         xy = relative_km(lats, lons, d["track_lon"][t], d["track_lat"][t])
+        display_name = "Centralized PPO" if method == "ippo" else name
         surface_results.append(
             (
-                name,
+                display_name,
                 xy,
                 f"Final tracking error: {final:.1f} km",
                 env,
@@ -498,8 +533,7 @@ def main():
             (
                 name,
                 xy,
-                f"Mean current: {mean_current:.3f} m/s\n"
-                f"Current-weighted coverage:\n"
+                "Current-weighted coverage: "
                 f"{weighted_coverage / 1000.0:.2f} × $10^3$",
                 env,
                 t,
@@ -510,14 +544,14 @@ def main():
     # each task nearly doubles the on-page map area relative to the previous
     # five-panel row while keeping all panels on one figure page.
     fig = plt.figure(
-        figsize=(8.4, 9.2),
+        figsize=(8.4, 10.3),
         constrained_layout=True,
     )
     grid = fig.add_gridspec(
         6,
         3,
         height_ratios=(1.08, 1.08, 0.065, 1.08, 1.08, 0.065),
-        hspace=0.08,
+        hspace=0.01,
     )
     surface_axes = [
         fig.add_subplot(grid[0, 0]),
@@ -539,51 +573,54 @@ def main():
         legend_ax.axis("off")
     surface_mesh = plot_row(
         surface_axes,
-        "Surface, 12 m/s",
+        r"Surface, $V_{\max}=12$ m/s",
         surface_results,
         "TC-relative east (km)",
         hide_upper_x=True,
         panel_offset=0,
-        pad_fraction=0.18,
-        min_pad_km=60.0,
+        pad_fraction=0.10,
+        min_pad_km=45.0,
         symmetric_about_tc=True,
-        min_half_span_km=500.0,
+        min_half_span_km=450.0,
+        box_aspect=0.82,
     )
     underwater_mesh = plot_row(
         underwater_axes,
-        "Subsurface, 30 m, 1.5 m/s",
+        r"Subsurface, 30 m, $V_{\max}=1.5$ m/s",
         underwater_results,
         "TC-relative east (km)",
         hide_upper_x=True,
         panel_offset=5,
-        pad_fraction=0.18,
-        min_pad_km=65.0,
-        min_width_km=720.0,
-        min_height_km=430.0,
+        pad_fraction=0.24,
+        min_pad_km=75.0,
+        min_width_km=900.0,
+        min_height_km=550.0,
+        box_aspect=0.74,
     )
     handles = [
         Line2D([0], [0], marker="o", color="none", markerfacecolor="white",
-               markeredgecolor="black", markersize=5, label="Initial position"),
+               markeredgecolor="black", markersize=4, label="Initial position"),
         Line2D([0], [0], marker="^", color="none", markerfacecolor="black",
-               markersize=5, label="Final position"),
+               markersize=4, label="Final position"),
         Line2D([0], [0], marker="*", color="none", markerfacecolor="#d62728",
-               markersize=8, label="TC core"),
+               markersize=8, label="TC center"),
     ]
     legend_surface.legend(
         handles=handles,
         loc="center",
         frameon=False,
         title="Surface",
-        title_fontsize=8.2,
-        fontsize=7.2,
+        title_fontsize=9.0,
+        # Matches the on-page size of the Figure 5 legend after scaling.
+        fontsize=9.9,
     )
     legend_underwater.legend(
         handles=handles,
         loc="center",
         frameon=False,
         title="Subsurface",
-        title_fontsize=8.2,
-        fontsize=7.2,
+        title_fontsize=9.0,
+        fontsize=9.9,
     )
     fig.colorbar(
         surface_mesh,
@@ -598,20 +635,22 @@ def main():
         label="HYCOM current speed at 30 m (m s$^{-1}$)",
     )
     fig.suptitle(
-        "Traditional planner comparison on MATMO (2025)",
-        fontsize=9.5,
+        "Traditional planner comparison on KROSA (2025)",
+        fontsize=11.0,
         fontweight="bold",
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(
         OUT.with_suffix(".pdf"),
         bbox_inches="tight",
+        pad_inches=0.04,
         facecolor="white",
     )
     fig.savefig(
         OUT.with_suffix(".png"),
         dpi=420,
         bbox_inches="tight",
+        pad_inches=0.04,
         facecolor="white",
     )
     print(OUT.with_suffix(".pdf"))

@@ -351,9 +351,14 @@ def make_surface_matrix(row, storm):
                     mec="black", mew=0.7, zorder=15)
             ax.set_xlim(extent[0], extent[1])
             ax.set_ylim(extent[2], extent[3])
-            ax.set_box_aspect(0.72)
+            ax.set_box_aspect(0.88)
             if r == 0:
-                ax.set_title(f"{n}-SUV", fontsize=12, fontweight="bold")
+                ax.set_title(
+                    f"{n}-SUV",
+                    fontsize=12,
+                    fontweight="bold",
+                    pad=10,
+                )
             if c == 0:
                 ax.text(
                     0.02, 0.97, f"$D_0$={radius} km",
@@ -369,8 +374,9 @@ def make_surface_matrix(row, storm):
     cbar = fig.colorbar(mesh, ax=axes, shrink=0.62, pad=0.018)
     cbar.set_label("10 m wind speed (m s$^{-1}$)", fontsize=14)
     cbar.ax.tick_params(labelsize=12)
+    fig.get_layout_engine().set(rect=(0.0, 0.0, 1.0, 0.96))
     fig.suptitle(
-        "Formation-center trajectories for 4/8/12/16 SUVs of ring formation "
+        "Surface trajectories for 4/8/12/16 SUVs of ring formation "
         r"at five deployment radii ($V_{\max}=20$ m/s)",
         fontsize=18, fontweight="bold",
     )
@@ -430,7 +436,7 @@ def make_surface_snapshots(row, storm):
         ax.text(
             0.02,
             0.97,
-            f"Fleet-center to TC core distance:\n{center_distance:.1f} km",
+            f"Fleet-center to TC center distance:\n{center_distance:.1f} km",
             transform=ax.transAxes,
             ha="left",
             va="top",
@@ -446,7 +452,8 @@ def make_surface_snapshots(row, storm):
     cbar = fig.colorbar(mesh, ax=axes, shrink=0.60, pad=0.02)
     cbar.set_label("10 m wind speed (m s$^{-1}$)")
     fig.suptitle(
-        "Four-SUV surface tracking from a 400 km deployment radius",
+        r"Four-SUV surface tracking from a 400 km deployment radius "
+        r"($V_{\max}=20$ m/s)",
         fontsize=14, fontweight="bold",
     )
     out = FIGDIR / "Fig3_Surface_Trajectory_Evolution"
@@ -661,6 +668,11 @@ def make_underwater_comparison(row, storm):
     fig.suptitle(
         "Representative four-SUV subsurface strategies at 0, 30, and 50 m",
         fontsize=18, fontweight="bold",
+    )
+    fig.supxlabel(
+        "Representative single episode; the reported mean |V| is the "
+        "within-episode time mean and is not a cross-episode aggregate.",
+        fontsize=10,
     )
     out = FIGDIR / "FigC1_Underwater_Strategy_Trajectories"
     fig.savefig(out.with_suffix(".pdf"), bbox_inches="tight")

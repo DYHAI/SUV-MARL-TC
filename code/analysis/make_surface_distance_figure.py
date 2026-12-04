@@ -14,9 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "paper"
 SUMMARY = (
     ROOT
-    / "runs"
     / "results"
-    / "primary_median"
+    / "primary"
     / "surface_main_summary.csv"
 )
 OUT = DOC / "figures" / "Fig4_Surface_Vmax_Distance_Comparison.pdf"

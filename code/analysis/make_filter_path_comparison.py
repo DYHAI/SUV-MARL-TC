@@ -57,7 +57,7 @@ MODEL = Path(
         / "surface"
         / "models",
     )
-) / "surface_n4_v20_s0.zip"
+) / "surface_n4_v12_s0.zip"
 STORM = "MATMO_2025"
 T0 = 561
 RADIUS_KM = 400.0
@@ -135,7 +135,7 @@ def rollout(filtered: bool):
         ring_radius=100.0,
         sst_mode="none",
         use_mslp=False,
-        vmax=20.0,
+        vmax=12.0,
     )
     data = env.data[STORM]
     env.d = data
@@ -277,7 +277,7 @@ def main() -> None:
             ax.scatter(
                 trajectory[0, 0],
                 trajectory[0, 1],
-                facecolors="none",
+                facecolors="#2B2B2B",
                 edgecolors="white",
                 s=40,
                 linewidths=0.9,
@@ -313,7 +313,8 @@ def main() -> None:
             0.02,
             0.03,
             f"Mean path: {path_km:.1f} km\n"
-            f"Final tracking error: {final_error:.1f} km",
+            f"Final tracking error: {final_error:.1f} km\n"
+            r"$V_{\max}=12$ m/s",
             transform=ax.transAxes,
             ha="left",
             va="bottom",
@@ -335,7 +336,7 @@ def main() -> None:
             marker="o",
             color="0.35",
             linestyle="None",
-            markerfacecolor="none",
+            markerfacecolor="#2B2B2B",
             markeredgecolor="white",
             markersize=6,
             label="Initial position",
@@ -356,15 +357,18 @@ def main() -> None:
             color="#E63946",
             linestyle="None",
             markersize=11,
-            label="TC core",
+            label="TC center",
         ),
     ]
     fig.legend(
         handles=handles,
         frameon=False,
         ncol=3,
-        loc="upper center",
-        bbox_to_anchor=(0.5, 0.96),
+        loc="outside upper center",
+        # Matches the on-page size of the Figure 5 legend after scaling.
+        fontsize=14.1,
+        handletextpad=0.35,
+        columnspacing=1.4,
     )
     FIGDIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(

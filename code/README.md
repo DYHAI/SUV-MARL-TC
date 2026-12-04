@@ -17,6 +17,8 @@ Run maintained modules from the repository root, for example:
 ```bash
 python -m code.official_experiments.validate_dynamics
 python -m code.analysis.make_surface_distance_figure
+python -m code.analysis.make_rl_loop_diagram
+python -m code.analysis.make_ppo_ippo_architecture
 python -m code.analysis.make_traditional_planner_renderings
 python -m code.analysis.make_underwater_planner_comparison
 ```

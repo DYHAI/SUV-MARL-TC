@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the closed-loop SUV fleet-agent and TC environment interaction."""
+"""Draw the closed-loop two-stage SUV controller-environment interaction."""
 
 from __future__ import annotations
 
@@ -158,7 +158,7 @@ def draw_agent(ax, auv_image, show_policy=True, y_shift=0.0):
     ax.text(
         0.15,
         0.71 + y_shift,
-        tr("SUV fleet agent", "SUV集群智能体"),
+        tr("SUV fleet controller", "SUV集群控制器"),
         ha="center",
         va="top",
         fontsize=12,
@@ -176,15 +176,20 @@ def draw_agent(ax, auv_image, show_policy=True, y_shift=0.0):
 
     ax.text(
         0.15,
-        0.64 + y_shift,
+        (0.632 if show_policy else 0.64) + y_shift,
         (
-            tr("shared policy ", "共享策略 ") + r"$\pi_\theta$"
+            tr("surface: centralized ", "水面：集中式 ")
+            + r"$\pi_{\theta_{\mathrm{s}}}$"
+            + "\n"
+            + tr("subsurface: shared ", "水下：共享 ")
+            + r"$\pi_{\theta_{\mathrm{u}}}$"
             if show_policy
             else tr("shared fleet observations", "共享集群观测")
         ),
         ha="center",
         va="center",
-        fontsize=10 if show_policy else 9.4,
+        fontsize=8.2 if show_policy else 9.4,
+        linespacing=1.05,
         color="#40545f",
         zorder=7,
     )
@@ -336,7 +341,7 @@ def main() -> None:
     ax.text(
         0.815,
         0.525,
-        tr("Approach moving\nTC core", "接近移动\nTC核心区"),
+        tr("Approach moving\nTC center", "接近移动\nTC中心"),
         ha="center",
         va="center",
         fontsize=8.3,
