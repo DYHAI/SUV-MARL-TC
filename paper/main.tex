@@ -131,8 +131,9 @@ rapidly at the surface to approach TCs and descend to sample the upper ocean.
 We formulate a cooperative two-stage surface--subsurface observation task for
 multiple SUVs. Coordinated control policies are formed through simulation-based
 multi-agent reinforcement learning. The environmental datasets align ERA5 10 m winds and
-HYCOM currents from 0 to 60 m with IBTrACS tracks for 400 western North Pacific
-TCs. At the surface, a centralized PPO policy maps fleet-wide 10 m wind
+HYCOM currents at
+seven depths from 0 to 60 m with IBTrACS tracks for 400 western North Pacific
+TCs. At the surface, a centralized PPO controller maps fleet-wide 10 m wind
 observations to joint formation
 commands for 4--16 SUVs. Underwater, a shared-parameter IPPO policy maps each
 SUV's local current history to an individual command every 10 min. We compare
@@ -250,7 +251,7 @@ execution. Graph search and sampling-based methods compute paths over that map
 \citep{r43,r44,r45}. Potential fields and constrained model predictive control
 generate local controls from a cost or value function \citep{r46,r47}. AUV
 path-planning studies document adaptations of these method families
-\citep{r48}. Under TC conditions, however, the fields are nonstationary and only locally
+\citep{r48}. In a TC, however, the fields are nonstationary and only locally
 observed, and underwater propulsion is superimposed on ambient flow.
 Conventional pipelines also estimate a field or waypoint sequence before
 execution.
@@ -262,8 +263,7 @@ actions and closes the observation--decision--motion loop. It provides a
 data-driven alternative for continuous robot control and cooperative
 multi-agent decision making \citep{r52,r53,r55,r56}. Independent PPO is competitive in
 cooperative multi-agent tasks such as SMAC, Hanabi, and Google Research Football
-\citep{r41,r42}. These environments are established cooperative multi-agent
-benchmarks \citep{r57,r65,r66}. Multi-AUV studies provide
+\citep{r41,r42,r57,r65,r66}. Multi-AUV studies provide
 the ocean-robotics foundations. Early adaptive-sampling work coordinated
 vehicles in Monterey Bay \citep{r32}. Recent work has addressed dynamic target
 tracking \citep{r33}, cooperative multi-target tracking \citep{r34},
@@ -295,12 +295,12 @@ We therefore construct a combined atmosphere--ocean RL environment by aligning E
 IBTrACS.
 The 400-TC dataset is divided into 360 training TCs and
 40 held-out TCs. With these datasets, we evaluate a centralized
-surface PPO policy that maps fleet-wide 10 m wind observations to the joint
-formation action, together with a shared-parameter subsurface IPPO policy
+surface PPO controller that maps fleet-wide 10 m wind observations to the joint
+formation action, together with a shared-parameter subsurface IPPO controller
 that maps each SUV's local current history to an individual command every
-10 min. Surface policies are evaluated at 100--800 km deployment offsets,
-and subsurface policies are evaluated at seven depths. Both surface and
-subsurface policies are compared under two speed settings. We also compare
+10 min. Surface controllers are evaluated at 100--800 km deployment offsets,
+and subsurface controllers are evaluated at seven depths. Both surface and
+subsurface controllers are compared under two speed settings. We also compare
 the MARL method with artificial potential field,
 receding-horizon A*, lawnmower coverage, and information-greedy planners under
 matched observation conditions and evaluation episodes.
@@ -584,7 +584,7 @@ The heading vector is
 We assume that the surface fleet contains \(N\) SUVs. At the surface,
 $\mathbf{s}_{k}\in\mathbb{R}^{3N}$ stacks the normalized 10 m
 wind speed and the two wind components $u_{10}$ and $v_{10}$ observed by all
-$N$ SUVs. The centralized surface policy operates on
+$N$ SUVs. The centralized surface controller operates on
 \(\mathbf{o}_{k}=[\mathbf{s}_{k},\mathbf{v}_{0,k},\mathbf{d}_{0,k}]\), where
 the index \(0\) denotes a designated reference SUV. The complete surface observation
 therefore has dimension \(3N+4\).
@@ -729,11 +729,7 @@ value of approximately 11.83 m/s reported by the reference to date
 \citep{r28}, while the 1.5 m/s subsurface limit closely matches its 3 kn value.
 The 20 and 2.0 m/s limits represent a future-upgrade case. This configuration
 is reasonable under the expectation that higher speeds yield more effective
-observation. Notably, the policy does not output a constant speed. It instead
-outputs a continuous speed between zero and the maximum speed together with a
-variable direction. Extending to the multi-SUV formation platform, we consider a ring
-formation with \(N\) SUVs. The SUVs are placed uniformly on a circle at
-intervals of \(360^\circ/N\), with a ring radius of 100 km.
+observation.
 
 At the surface, the SUVs experience different local currents. However, the
 SUVs need to maintain their formation during the task and are assigned a common
@@ -786,7 +782,7 @@ joint formation action that is applied to every SUV. At the subsurface, the
 SUVs cannot communicate, so one shared IPPO actor maps each
 SUV's own observation to an action. As the SUVs are homogeneous platforms, their
 experience is pooled within the subsurface stage and the network parameters are
-shared across SUVs. The two policy architectures and their network structures are illustrated in
+shared across SUVs. The two controller architectures and their network structures are illustrated in
 Appendix Fig.~\ref{fig:ppo_ippo_architecture}.
 
 Algorithm~\ref{alg:ippo_training} outlines the training and deployment
@@ -852,8 +848,8 @@ shared-parameter subsurface policies}
   \STATE Compute GAE advantages and update the actor and critic with the
   clipped PPO objective
 \ENDFOR
-\STATE Freeze the policies and deploy the central surface policy or the
-shared per-SUV underwater policy according to the stage
+\STATE Freeze the policies and deploy the central surface controller or the
+shared per-SUV underwater controller according to the stage
 \FOR{each deployment episode}
   \STATE Generate and execute the common surface command from
   \(\pi_{\theta_{\mathrm{s}}}\), or each local underwater command from
@@ -1219,9 +1215,7 @@ deployment errors, indicating that the higher-speed configuration allows the SUV
 farther into the TC core region and sample stronger winds. For both speed
 limits, final tracking error increases and final wind speed decreases
 monotonically as deployment error grows, showing that larger initial position
-errors increase the difficulty of surface tracking. This effect is reflected
-not only in the tracking distance but also in the weaker TC-related wind
-observations obtained farther from the TC. Improved TC-center
+errors increase the difficulty of surface tracking. Improved TC-center
 forecasts could reduce this effective deployment error. Across both metrics,
 fleet size has no substantial effect on TC tracking performance, indicating
 that four SUVs already provide sufficient observational information to approach
@@ -1252,7 +1246,7 @@ method can simultaneously achieve higher current speeds and broader coverage
 in the subsurface task, which is critical for observing TC-induced current
 fields.
 
-\subsection{Comparison with Traditional Planner}
+\subsection{Comparison with Four Traditional Planners}
 \label{subsec:planner_comparison}
 
 The aforementioned RL algorithms for the surface--subsurface observation task
@@ -1335,7 +1329,7 @@ broader regions of stronger subsurface currents.
 \includegraphics[width=\textwidth]{figures/Fig5_Formation_Comparison.pdf}
 \caption{Formation comparison during surface tracking in MATMO (2025) for ring,
 line, grid, and V-shaped formations with eight SUVs at the surface speed
-limit \(V_{\max}=12\) m/s. All formations share the same
+limit \(V_{\max}=12\) m/s. All layouts share the same
 mean radius of 100 km. The formation center is deployed at a distance of 400 km
 from the TC center on a randomly selected bearing.}
 \label{fig:formation_comparison}
@@ -1351,16 +1345,15 @@ In the MATMO (2025) case
 strongest final wind sampling, at 20.03 and 20.08 m/s, while the line and grid
 instead sample weaker wind at 16.47 and 18.20 m/s.
 Appendix Table~\ref{tab:formation_comparison} extends the comparison
-across different speed limits and evaluation radii. In terms of tracking error,
-all four formations are comparable. However, the ring yields the highest
+across different speed limits and evaluation radii. The ring yields the highest
 fleet-mean final wind speed in most of the evaluated speed--radius conditions. A
 plausible explanation is the annular high-wind region around the center, which
-the ring samples at multiple bearings. Directional or irregular formations may
+the ring samples at multiple bearings. Directional or irregular layouts may
 instead leave some SUVs in the weaker eye region.
 
 As deployment bearing is
 random, the ring's equal angular spacing introduces no preferred sampling
-direction. The line and V formations concentrate observations along limited
+direction. The line and V layouts concentrate observations along limited
 directions, and the grid emphasizes discrete locations and corners. Accordingly,
 the ring formation provides balanced sampling around the TC without a preferred
 bearing, which supports its selection as the default configuration in our
@@ -1429,6 +1422,47 @@ from the TC, where relying solely on wind-speed observations provides
 insufficient guidance. Additional TC priors, such as operational forecast
 tracks, could therefore improve guidance under these conditions.
 
+\subsection{Robustness to Fleet Size}
+\label{subsec:fleet_size_robustness}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig7_FleetSize_FinalTrackingError.pdf}
+\caption{Final surface tracking error versus fleet size and deployment-error
+radius at (a) \(V_{\max}=12\) m/s and (b) \(V_{\max}=20\) m/s. Fleets contain
+1, 2, 3, 4, 8, 12, and 16 SUVs. All configurations use the same ring formation,
+with the single SUV placed at a random bearing and multiple SUVs equally
+spaced in the ring.}
+\label{fig:fleet_size_robustness}
+\end{figure*}
+
+In an operational ocean mission, some SUVs may drop out of the formation
+because of poor communication or equipment failure. The preceding surface
+experiments considered fleets of 4--16 SUVs. We therefore reduced the active
+fleet to 1--3 SUVs to assess the performance under such contingencies.
+We trained ten seeds for each fleet size and evaluated the resulting policies at
+deployment-error radii of 100, 200, 400, 600, and 800 km
+(Figure~\ref{fig:fleet_size_robustness}). Fleets of two or three online SUVs
+achieved final tracking errors comparable to those of the 4--16 SUV fleets
+across the evaluated deployment distances. A single SUV produced larger final
+tracking errors at all conditions, which indicates a marked degradation in
+tracking performance.
+
+We further infer that two SUVs provide additional spatial awareness relative
+to a single SUV. In the ring formation, the two vehicles are located
+approximately at opposite ends of a diameter and are separated by about
+200~km. By observing two locations simultaneously, the policy can compare
+local wind strength and the change in the wind vector between the two
+positions, which helps identify the side on which the TC is located and the
+direction in which the formation should move, ultimately improving tracking
+performance. With three or more SUVs, the observations become increasingly
+redundant. Three SUVs already provide sufficient directional coverage, whereas
+additional vehicles mainly extend coverage under weak-wind and long-range
+conditions and provide tolerance for reacquiring the direction in some extreme
+cases. These results support the essential role of cooperative multi-agent
+observation over single-agent observation and also provide evidence that our
+method is robust to fleet size when emergencies occur.
+
 \subsection{Limitations and Future Work}
 \label{subsec:limitations_future_work}
 
@@ -1448,7 +1482,7 @@ Future work should focus on higher-fidelity platform dynamics,
 communication-aware control with flexible formations, and the complete
 procedure for an underwater mission. Field campaigns under realistic
 ocean-atmosphere conditions would validate the effectiveness of our method and
-provide more realistic data for transfer-learning to fine-tune all learned
+provide more realistic data for transfer-learning fine-tuning of all learned
 policies in the near future.
 
 \section{Conclusion}
@@ -1643,7 +1677,7 @@ deployment-error effects along rows.}
 \begin{center}
 \includegraphics[width=\textwidth,height=0.89\textheight,keepaspectratio]
   {figures/FigB2_Limitations_Cases.pdf}
-\captionof{figure}{Two extreme cases in surface tracking for the
+\captionof{figure}{Two extreme modes in surface tracking for the
 four-SUV surface policy with \(V_{\max}=12\) m/s and an initial
 formation-center offset of 800 km. Each case contains four time snapshots.
 (a) MARIA with the competing
@@ -1908,7 +1942,7 @@ Each seed defines an independently trained policy. \\
 \renewcommand{\arraystretch}{1.40}
 \begingroup
 \captionsetup{justification=raggedright,singlelinecheck=false}
-\captionof{table}{Surface and subsurface reward, policy, motion, and
+\captionof{table}{Surface and subsurface reward, controller, motion, and
 coastal-safety parameters.}
 \endgroup
 \label{tab:reward_parameters}
@@ -1917,7 +1951,7 @@ coastal-safety parameters.}
 \toprule
 Parameter & Symbol & Value & Description \\
 \midrule
-\multicolumn{4}{l}{\textbf{Panel A. Surface reward and policy parameters}} \\
+\multicolumn{4}{l}{\textbf{Panel A. Surface reward and controller parameters}} \\
 Proximity-cost distance cap & $D_{\max}$ & 300 km &
 Caps proximity-cost gradients for distant initial deployments. \\
 Distance normalization scale & $D_{\mathrm{scale}}$ & 100 km &
