@@ -210,15 +210,17 @@ leave near-core wind
 and upper-ocean states poorly constrained in many forecast initial conditions.
 
 A submersible unmanned vessel (SUV) combines rapid surface transit with
-subsurface sensing. The Blue Whale illustrates this platform class \citep{r28}.
-Earlier semi-submersible platforms have shown wave-propelled endurance,
-near-surface depth control, and rocketsonde-based atmospheric sampling
-\citep{r29,r30,r31}. We treat the Blue Whale as an engineering reference
-because its observational payload includes an acoustic Doppler current
-profiler and a CTD sensor \citep{r28}. Its public release also reports a diving
-depth of about 60 m \citep{r64}. Table~\ref{tab:platform} lists the public
-speed specifications and the corresponding present-platform and
-future-upgrade simulation configurations.
+subsurface sensing. The Blue Whale illustrates this platform class. Earlier
+semi-submersible platforms have shown wave-propelled endurance, near-surface
+depth control, and rocketsonde-based atmospheric sampling \citep{r29,r30,r31}.
+The Blue Whale supports both atmospheric and ocean observation. From the
+surface, it deploys rocketsondes to obtain atmospheric profiles. While
+submerged, it carries an acoustic Doppler current profiler, CTD sensors, and
+biochemical sensors for pH,
+chlorophyll, and turbidity \citep{r28}. We therefore use the Blue Whale as the
+engineering reference for a platform capable of both atmospheric and ocean
+observation. The public release also reports a diving depth of about 60 m
+\citep{r64}.
 
 Long-duration missions also require launch and recovery support at sea. Future
 missions could rely on a mother ship or an offshore floating facility for this
@@ -255,7 +257,7 @@ Conventional pipelines also estimate a field or waypoint sequence before
 execution.
 
 Recent advances in artificial intelligence, particularly reinforcement
-learning (RL), have enabled data-driven decision making in complex control
+learning (RL), have enabled learning-based decision making in complex control
 problems. Unlike traditional methods, RL maps measurements directly to
 actions and closes the observation--decision--motion loop. It provides a
 data-driven alternative for continuous robot control and cooperative
