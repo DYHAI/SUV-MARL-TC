@@ -131,8 +131,7 @@ rapidly at the surface to approach TCs and descend to sample the upper ocean.
 We formulate a cooperative two-stage surface--subsurface observation task for
 multiple SUVs. Coordinated control policies are formed through simulation-based
 multi-agent reinforcement learning. The environmental datasets align ERA5 10 m winds and
-HYCOM currents at
-seven depths from 0 to 60 m with IBTrACS tracks for 400 western North Pacific
+HYCOM currents from 0 to 60 m with IBTrACS tracks for 400 western North Pacific
 TCs. At the surface, a centralized PPO policy maps fleet-wide 10 m wind
 observations to joint formation
 commands for 4--16 SUVs. Underwater, a shared-parameter IPPO policy maps each
@@ -251,7 +250,7 @@ execution. Graph search and sampling-based methods compute paths over that map
 \citep{r43,r44,r45}. Potential fields and constrained model predictive control
 generate local controls from a cost or value function \citep{r46,r47}. AUV
 path-planning studies document adaptations of these method families
-\citep{r48}. In a TC, however, the fields are nonstationary and only locally
+\citep{r48}. Under TC conditions, however, the fields are nonstationary and only locally
 observed, and underwater propulsion is superimposed on ambient flow.
 Conventional pipelines also estimate a field or waypoint sequence before
 execution.
@@ -729,7 +728,11 @@ value of approximately 11.83 m/s reported by the reference to date
 \citep{r28}, while the 1.5 m/s subsurface limit closely matches its 3 kn value.
 The 20 and 2.0 m/s limits represent a future-upgrade case. This configuration
 is reasonable under the expectation that higher speeds yield more effective
-observation.
+observation. Notably, the policy does not output a constant speed. It instead
+outputs a continuous speed between zero and the maximum speed together with a
+variable direction. Extending to the multi-SUV formation platform, we consider a ring
+formation with \(N\) SUVs. The SUVs are placed uniformly on a circle at
+intervals of \(360^\circ/N\), with a ring radius of 100 km.
 
 At the surface, the SUVs experience different local currents. However, the
 SUVs need to maintain their formation during the task and are assigned a common
@@ -1215,7 +1218,9 @@ deployment errors, indicating that the higher-speed configuration allows the SUV
 farther into the TC core region and sample stronger winds. For both speed
 limits, final tracking error increases and final wind speed decreases
 monotonically as deployment error grows, showing that larger initial position
-errors increase the difficulty of surface tracking. Improved TC-center
+errors increase the difficulty of surface tracking. This effect is reflected
+not only in the tracking distance but also in the weaker TC-related wind
+observations obtained farther from the TC. Improved TC-center
 forecasts could reduce this effective deployment error. Across both metrics,
 fleet size has no substantial effect on TC tracking performance, indicating
 that four SUVs already provide sufficient observational information to approach
@@ -1345,7 +1350,8 @@ In the MATMO (2025) case
 strongest final wind sampling, at 20.03 and 20.08 m/s, while the line and grid
 instead sample weaker wind at 16.47 and 18.20 m/s.
 Appendix Table~\ref{tab:formation_comparison} extends the comparison
-across different speed limits and evaluation radii. The ring yields the highest
+across different speed limits and evaluation radii. In terms of tracking error,
+all four formations are comparable. However, the ring yields the highest
 fleet-mean final wind speed in most of the evaluated speed--radius conditions. A
 plausible explanation is the annular high-wind region around the center, which
 the ring samples at multiple bearings. Directional or irregular layouts may
@@ -1441,7 +1447,7 @@ Future work should focus on higher-fidelity platform dynamics,
 communication-aware control with flexible formations, and the complete
 procedure for an underwater mission. Field campaigns under realistic
 ocean-atmosphere conditions would validate the effectiveness of our method and
-provide more realistic data for transfer-learning fine-tuning of all learned
+provide more realistic data for transfer-learning to fine-tune all learned
 policies in the near future.
 
 \section{Conclusion}
@@ -1636,7 +1642,7 @@ deployment-error effects along rows.}
 \begin{center}
 \includegraphics[width=\textwidth,height=0.89\textheight,keepaspectratio]
   {figures/FigB2_Limitations_Cases.pdf}
-\captionof{figure}{Two extreme modes in surface tracking for the
+\captionof{figure}{Two extreme cases in surface tracking for the
 four-SUV surface policy with \(V_{\max}=12\) m/s and an initial
 formation-center offset of 800 km. Each case contains four time snapshots.
 (a) MARIA with the competing
