@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the closed-loop two-stage SUV controller-environment interaction."""
+"""Draw the closed-loop two-stage SUV policy-environment interaction."""
 
 from __future__ import annotations
 
@@ -158,7 +158,7 @@ def draw_agent(ax, auv_image, show_policy=True, y_shift=0.0):
     ax.text(
         0.15,
         0.71 + y_shift,
-        tr("SUV fleet controller", "SUV集群控制器"),
+        tr("SUV fleet policy", "SUV集群策略"),
         ha="center",
         va="top",
         fontsize=12,

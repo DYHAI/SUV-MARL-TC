@@ -129,12 +129,12 @@ forecast, in part because near-core atmospheric and upper-ocean observations
 are sparse. Blue Whale-class submersible unmanned vessels (SUVs) can transit
 rapidly at the surface to approach TCs and descend to sample the upper ocean.
 We formulate a cooperative two-stage surface--subsurface observation task for
-multiple SUVs. Coordinated controllers are formed through simulation-based
+multiple SUVs. Coordinated policies are formed through simulation-based
 multi-agent reinforcement learning. The environmental datasets align ERA5 10 m winds and
 HYCOM currents from 0 to 60 m with IBTrACS tracks for 400 western North Pacific
-TCs. At the surface, a centralized PPO controller maps fleet-wide 10 m wind
+TCs. At the surface, a centralized PPO policy maps fleet-wide 10 m wind
 observations to joint formation
-commands for 4--16 SUVs. Underwater, a shared-parameter IPPO controller maps each
+commands for 4--16 SUVs. Underwater, a shared-parameter IPPO policy maps each
 SUV's local current history to an individual command every 10 min. We compare
 present velocity limits of 12 m/s at the surface and 1.5 m/s underwater with
 20 and 2.0 m/s potential upgrades. Against four traditional
@@ -294,12 +294,12 @@ We therefore construct a combined atmosphere--ocean RL environment by aligning E
 IBTrACS.
 The 400-TC dataset is divided into 360 training TCs and
 40 held-out TCs. With these datasets, we evaluate a centralized
-surface PPO controller that maps fleet-wide 10 m wind observations to the joint
-formation action, together with a shared-parameter subsurface IPPO controller
+surface PPO policy that maps fleet-wide 10 m wind observations to the joint
+formation action, together with a shared-parameter subsurface IPPO policy
 that maps each SUV's local current history to an individual command every
-10 min. Surface controllers are evaluated at 100--800 km deployment offsets,
-and subsurface controllers are evaluated at seven depths. Both surface and
-subsurface controllers are compared under two speed settings. We also compare
+10 min. Surface policies are evaluated at 100--800 km deployment offsets,
+and subsurface policies are evaluated at seven depths. Both surface and
+subsurface policies are compared under two speed settings. We also compare
 the MARL method with artificial potential field,
 receding-horizon A*, lawnmower coverage, and information-greedy planners under
 matched observation conditions and evaluation episodes.
@@ -308,8 +308,8 @@ matched observation conditions and evaluation episodes.
 \centering
 \includegraphics[width=\textwidth]
   {figures/Fig2_RL_Agent_Environment_Loop_MLP.pdf}
-\caption{Two-stage controller--environment interaction for coordinated
-surface--subsurface TC observation. At each 10 min interval, the controller
+\caption{Two-stage policy--environment interaction for coordinated
+surface--subsurface TC observation. At each 10 min interval, the policy
 perceives environmental observations and outputs actions. In the surface
 stage, the centralized actor $\pi_{\theta_{\mathrm{s}}}$ maps the common
 surface observations to a joint formation action that guides the fleet toward
@@ -419,7 +419,7 @@ tracking process. At the subsurface stage, each SUV executes its own action
 
 Fig.~\ref{fig:rl_loop} visualizes the interaction between the cooperative SUV
 fleet and atmosphere--ocean environment.
-At each 10 min decision interval, the SUV fleet executes the following controllers
+At each 10 min decision interval, the SUV fleet executes the following policies
 at the surface and subsurface according to its observations:
 \begin{equation}
 \begin{aligned}
@@ -485,7 +485,7 @@ and depth.
 
 To further incorporate dynamic constraints, we consider bounded acceleration,
 deceleration, yaw rate, and turning radius, and then track the desired speed and
-course at each substep. Each 10 min controller decision is divided into ten
+course at each substep. Each 10 min policy decision is divided into ten
 60 s substeps, and the executed command defines
 \begin{equation}
 \begin{aligned}
@@ -583,7 +583,7 @@ The heading vector is
 We assume that the surface fleet contains \(N\) SUVs. At the surface,
 $\mathbf{s}_{k}\in\mathbb{R}^{3N}$ stacks the normalized 10 m
 wind speed and the two wind components $u_{10}$ and $v_{10}$ observed by all
-$N$ SUVs. The centralized surface controller operates on
+$N$ SUVs. The centralized surface policy operates on
 \(\mathbf{o}_{k}=[\mathbf{s}_{k},\mathbf{v}_{0,k},\mathbf{d}_{0,k}]\), where
 the index \(0\) denotes a designated reference SUV. The complete surface observation
 therefore has dimension \(3N+4\).
@@ -671,7 +671,7 @@ Mainly 3/6-hourly \\
 \par\smallskip
 \parbox{\textwidth}{\small
 Note: although the SUV platform can carry sensors for observing temperature,
-salinity, and currents, the reinforcement-learning controller observes only surface
+salinity, and currents, the reinforcement-learning policy observes only surface
 wind and subsurface current observations as environmental inputs.}
 \end{table*}
 
@@ -708,7 +708,7 @@ held-out TCs. Spatially, ERA5 winds and HYCOM currents
 are bilinearly interpolated in latitude and longitude from their native grids
 to each SUV position. IBTrACS provides the TC-center trajectory as point
 coordinates and requires no gridded spatial interpolation. Temporally, since
-the controller makes decisions every 10 min, the IBTrACS center coordinates and the
+the policy makes decisions every 10 min, the IBTrACS center coordinates and the
 ERA5 and HYCOM fields are linearly interpolated between adjacent source times
 to the common 10 min decision clock. The three data products therefore share the
 same temporal grid,
@@ -738,7 +738,7 @@ TC-induced currents. Ocean-current compensation is therefore not included as a
 separate term in the surface position update. In contrast, the underwater
 propulsion limits of 1.5--2.0 m/s are comparable to the TC-induced currents. The
 underwater position update therefore superimposes propulsion velocity on the
-local current velocity. This coupling also requires the underwater controller to
+local current velocity. This coupling also requires the underwater policy to
 incorporate the observed current velocity when selecting actions.
 
 % Table 2: Public Blue Whale reference and simulation configurations
@@ -781,7 +781,7 @@ joint formation action that is applied to every SUV. At the subsurface, the
 SUVs cannot communicate, so one shared IPPO actor maps each
 SUV's own observation to an action. As the SUVs are homogeneous platforms, their
 experience is pooled within the subsurface stage and the network parameters are
-shared across SUVs. The two controller architectures and their network structures are illustrated in
+shared across SUVs. The two policy architectures and their network structures are illustrated in
 Appendix Fig.~\ref{fig:ppo_ippo_architecture}.
 
 Algorithm~\ref{alg:ippo_training} outlines the training and deployment
@@ -829,7 +829,7 @@ own observation.
 
 \begin{algorithm*}[t]
 \caption{Training and deployment of the centralized surface and
-shared-parameter subsurface controllers}
+shared-parameter subsurface policies}
 \label{alg:ippo_training}
 \begin{algorithmic}[1]
 \REQUIRE Training TC split, stage environment, fleet size \(N\), speed limit
@@ -840,15 +840,15 @@ shared-parameter subsurface controllers}
   \STATE Reset the environment and collect the observations for the current stage
   \FOR{rollout step \(k\)}
     \STATE Sample the action or actions for the current stage from the corresponding
-    controller \(\pi_{\theta_{\mathrm{s}}}\) or \(\pi_{\theta_{\mathrm{u}}}\), and
+    policy \(\pi_{\theta_{\mathrm{s}}}\) or \(\pi_{\theta_{\mathrm{u}}}\), and
     apply the command constraints
     \STATE Advance all SUVs and collect the team-average reward
   \ENDFOR
   \STATE Compute GAE advantages and update the actor and critic with the
   clipped PPO objective
 \ENDFOR
-\STATE Freeze the controllers and deploy the central surface controller or the
-shared per-SUV underwater controller according to the stage
+\STATE Freeze the policies and deploy the central surface policy or the
+shared per-SUV underwater policy according to the stage
 \FOR{each deployment episode}
   \STATE Generate and execute the common surface command from
   \(\pi_{\theta_{\mathrm{s}}}\), or each local underwater command from
@@ -937,7 +937,7 @@ unnecessary propulsion. Both the surface and subsurface rewards include an
 extra coastal-safety component, \(r_i^{\mathrm{coast}}\), which is defined in
 Eq.~\eqref{eq:coast}. These reward terms are further used to compute
 generalized advantage estimation (GAE) advantages, which drive updates to the
-controller and value networks and ultimately improve the learned controller.
+policy and value networks and ultimately improve the learned policy.
 
 \clearpage
 \suppressfloats[t]
@@ -964,7 +964,7 @@ coefficients. This soft penalty shapes the learned trajectory away from the
 coastline.
 
 To reduce command oscillations and make actions smoother, the main surface
-experiments apply a low-pass filter to the common controller output
+experiments apply a low-pass filter to the common policy output
 \(\tilde{\mathbf{a}}_k^{\mathrm{s}}\), written as
 \begin{equation}
 \bar{\mathbf{a}}_k^{\mathrm{s}}=
@@ -988,7 +988,7 @@ tracking error, equal to the terminal distance between the formation center and
 the TC center. It primarily measures the effectiveness of surface task
 completion. As reinforcement learning training yields stochastic results,
 we repeated both surface and subsurface experiments with ten distinct random
-seeds, each producing an independently trained controller.
+seeds, each producing an independently trained policy.
 Each 300--500 km TC trajectory segment introduced in
 Section~\ref{subsec:segmentation} corresponds to one complete episode.
 For episode \(e\) at decision step \(k\), the formation center is
@@ -1032,8 +1032,8 @@ V_{\mathrm{wind},e}
 A larger value indicates stronger wind at termination. Since ERA5 may
 underestimate real TC winds, this metric supports within-dataset comparison
 rather than an in-situ measurement. The above two metrics are first reduced to
-the episode median for each independently trained controller and then summarized by
-the mean and sample standard deviation across the ten controllers trained with
+the episode median for each independently trained policy and then summarized by
+the mean and sample standard deviation across the ten policies trained with
 distinct random seeds. Traditional planners are deterministic and produce
 identical results in every run. We therefore do not repeat them across random
 seeds and report the median over paired episodes from a single run.
@@ -1150,7 +1150,7 @@ largest predicted local wind or current value.
 To evaluate all planners under the same environmental conditions as the RL
 methods, no planner observes the TC center, the complete reanalysis field, or
 future frames. Surface planners share the same wind samples and fleet
-navigation state as the centralized surface controller. Underwater, each vehicle
+navigation state as the centralized surface policy. Underwater, each vehicle
 maintains an independent local map. All four
 planners require no training.
 Surface planners are evaluated
@@ -1188,15 +1188,15 @@ final wind speed indicates that the fleet ended in a stronger-wind region.}
 \end{figure*}
 
 As shown in Fig.~\ref{fig:surface_trajectory_evolution}, in the MATMO (2025)
-case, a four-SUV fleet with the PPO controller reduces the formation-center error
+case, a four-SUV fleet with the PPO policy reduces the formation-center error
 from 400.0 to 8.4 km within 12.5 h using the shared surface-wind observations.
 The TC trajectory and the induced
-wind field continue to evolve over time, showing that the controller does
+wind field continue to evolve over time, showing that the policy does
 not follow a static plan or a precomputed path. Instead, it repeatedly adjusts
 the fleet motion according to the changing observations. Appendix
 Fig.~\ref{fig:surface_trajectory_matrix} further extends this case to fleets of
 4, 8, 12, and 16 SUVs and deployment radii from 100 to 800 km. Across these
-conditions, the controller guides the fleets into the TC core wind region and
+conditions, the policy guides the fleets into the TC core wind region and
 acquires wind-speed observations near the center, providing the near-center
 fleet state required for the subsequent subsurface sampling task. Compared with
 the 400 km case in Fig.~\ref{fig:surface_trajectory_evolution}, the 800 km
@@ -1238,7 +1238,7 @@ effect on mean experienced current, which is governed primarily by depth and dec
 as depth increases. This trend is consistent with attenuation of the
 TC-induced subsurface flow with depth. In contrast, a higher SUV maximum speed
 generally increases geometric coverage and current-weighted coverage. As mean
-experienced current remains similar at a given depth, the higher-speed controller
+experienced current remains similar at a given depth, the higher-speed policy
 covers a larger area. Its consistently longer path therefore leads to higher
 geometric and current-weighted coverage. These results indicate that our RL
 method can simultaneously achieve higher current speeds and broader coverage
@@ -1267,7 +1267,7 @@ comparable current sampling and spatial coverage.
 % PRIMARY_TABLE_START: planner_comparison
 \begin{table*}[t]
 \centering
-\caption{Comparison with four traditional planners. Panel A reports surface tracking metrics averaged across fleet sizes and deployment radii; Panel B reports subsurface sampling metrics averaged over the 14 depth--speed conditions. Centralized PPO and IPPO metrics are computed from the episode median for each of ten independently trained controllers, each obtained with a distinct random seed, and then averaged across the ten controllers. Deterministic planners report medians over paired evaluation episodes.}
+\caption{Comparison with four traditional planners. Panel A reports surface tracking metrics averaged across fleet sizes and deployment radii; Panel B reports subsurface sampling metrics averaged over the 14 depth--speed conditions. Centralized PPO and IPPO metrics are computed from the episode median for each of ten independently trained policies, each obtained with a distinct random seed, and then averaged across the ten policies. Deterministic planners report medians over paired evaluation episodes.}
 \label{tab:planner_comparison}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -1378,7 +1378,7 @@ We define the low-pass command filter that produces the smoothed surface paths
 in Section~\ref{subsec:coastal_smoothing} and Eq.~\eqref{eq:filter}. As
 illustrated in Fig.~\ref{fig:filter_path_comparison}, without filtering, the
 surface trajectories exhibit sawtooth-like detours, while filtering smooths them
-under the same controller and initial positions. The matched comparison evaluates the
+under the same policy and initial positions. The matched comparison evaluates the
 same trained surface actors on identical evaluation episodes
 (Appendix Table~\ref{tab:surface_control_ablations}). Without filtering
 (\(\beta=0\)), the vehicles travel longer paths and maintain a mean speed of about 11 m/s, which is close
@@ -1401,7 +1401,7 @@ two characteristic failure cases, which are analyzed and explained below. One
 is ambiguity between coexisting TCs, and the other is insufficient target
 information under a weak and distant signal.
 
-When multiple TCs coexist, the controller does not know which TC is the designated
+When multiple TCs coexist, the policy does not know which TC is the designated
 tracking target and acts only on wind-speed observations. It can therefore
 confuse the intended TC with a stronger competing TC and be drawn toward the
 latter. The fleet can still track a TC under such motion, so this behavior does
@@ -1439,7 +1439,7 @@ In an operational ocean mission, some SUVs may drop out of the formation
 because of poor communication or equipment failure. The preceding surface
 experiments considered fleets of 4--16 SUVs. We therefore reduced the active
 fleet to 1--3 SUVs to assess the performance under such contingencies.
-We trained ten seeds for each fleet size and evaluated the resulting controllers at
+We trained ten seeds for each fleet size and evaluated the resulting policies at
 deployment-error radii of 100, 200, 400, 600, and 800 km
 (Figure~\ref{fig:fleet_size_robustness}). Fleets of two or three online SUVs
 achieved final tracking errors comparable to those of the 4--16 SUV fleets
@@ -1450,7 +1450,7 @@ tracking performance.
 We further infer that two SUVs provide additional spatial awareness relative
 to a single SUV. In the ring formation, the two vehicles are located
 approximately at opposite ends of a diameter and are separated by about
-200~km. By observing two locations simultaneously, the controller can compare
+200~km. By observing two locations simultaneously, the policy can compare
 local wind strength and the change in the wind vector between the two
 positions, which helps identify the side on which the TC is located and the
 direction in which the formation should move, ultimately improving tracking
@@ -1482,7 +1482,7 @@ communication-aware control with flexible formations, and the complete
 procedure for an underwater mission. Field campaigns under realistic
 ocean-atmosphere conditions would validate the effectiveness of our method and
 provide more realistic data for transfer-learning fine-tuning of all learned
-controllers in the near future.
+policies in the near future.
 
 \section{Conclusion}
 
@@ -1631,7 +1631,7 @@ Speed & \makecell{Training\\deployment radius} & \makecell{Evaluation\\radius} &
 % PRIMARY_TABLE_START: underwater_ippo
 \begin{center}
 \centering
-\captionof{table}{IPPO subsurface metrics across seven depths and two propulsion limits. Each value is the arithmetic mean across ten independently trained controllers obtained with distinct random seeds. Current-weighted coverage is reported in \(10^3\) m\,s$^{-1}$\,km$^2$.}
+\captionof{table}{IPPO subsurface metrics across seven depths and two propulsion limits. Each value is the arithmetic mean across ten independently trained policies obtained with distinct random seeds. Current-weighted coverage is reported in \(10^3\) m\,s$^{-1}$\,km$^2$.}
 \label{tab:underwater_ippo_main}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrr@{}}
@@ -1661,7 +1661,7 @@ Depth (m) & $V_{\max}$ (m/s) & Current (m/s) & Path (km) & Geometric coverage (k
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{figures/FigA1_Surface_Trajectory_Matrix.pdf}
-\caption{Surface trajectories output by the controller with
+\caption{Surface trajectories output by the policy with
 \(V_{\max}=20\) m/s in MATMO (2025). Columns correspond to 4, 8, 12, and
 16 SUV formations, and rows correspond to deployment radii of 100, 200, 400,
 600, and 800 km. Blue lines trace the trajectories of the SUV formations, the
@@ -1677,7 +1677,7 @@ deployment-error effects along rows.}
 \includegraphics[width=\textwidth,height=0.89\textheight,keepaspectratio]
   {figures/FigB2_Limitations_Cases.pdf}
 \captionof{figure}{Two extreme modes in surface tracking for the
-four-SUV surface controller with \(V_{\max}=12\) m/s and an initial
+four-SUV surface policy with \(V_{\max}=12\) m/s and an initial
 formation-center offset of 800 km. Each case contains four time snapshots.
 (a) MARIA with the competing
 PRAPIROON wind field, where the SUVs are attracted toward the stronger TC.
@@ -1830,7 +1830,7 @@ Maximum speed (m/s) & Depth & Metric & IPPO & PF & A* & Lawn & Greedy \\
 % PRIMARY_TABLE_START: surface_filter
 \begin{table*}[p]
 \centering
-\caption{Execution-layer action low-pass filtering for the surface fleets with \(V_{\max}=12\) m/s at a 400 km deployment offset. For each fleet size and each of ten independently trained controllers obtained with distinct random seeds, the same controller is evaluated over 262 held-out TC segments without filtering (\(\beta=0\)) and with filtering (\(\beta=0.8\)) on the same evaluation episodes. Values are arithmetic means across controllers of the episode median computed for each controller.}
+\caption{Execution-layer action low-pass filtering for the surface fleets with \(V_{\max}=12\) m/s at a 400 km deployment offset. For each fleet size and each of ten independently trained policies obtained with distinct random seeds, the same policy is evaluated over 262 held-out TC segments without filtering (\(\beta=0\)) and with filtering (\(\beta=0.8\)) on the same evaluation episodes. Values are arithmetic means across policies of the episode median computed for each policy.}
 \label{tab:surface_control_ablations}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
@@ -1885,11 +1885,11 @@ Algorithm & -- & PPO &
 Centralized surface PPO and shared-parameter subsurface IPPO. \\
 Optimizer & -- & Adam &
 Optimizer for actor and critic. \\
-Controller network & -- & $2\times256$ MLP &
+Policy network & -- & $2\times256$ MLP &
 Actor network with two 256-unit hidden layers. \\
 Value network & -- & $2\times256$ MLP &
 Critic network with two 256-unit hidden layers. \\
-Controller observation dimension & $d_{\mathrm{obs}}$ & 16/28/40/52; 19 &
+Policy observation dimension & $d_{\mathrm{obs}}$ & 16/28/40/52; 19 &
 The surface dimension is 16/28/40/52, and the underwater dimension is 19. \\
 Surface observation & -- & Wind and motion state &
 Shared 10 m wind vector, normalized ground velocity, and heading. \\
@@ -1913,7 +1913,7 @@ Discount factor & $\gamma$ & 0.99 &
 Reward discount factor. \\
 GAE parameter & $\lambda_{\mathrm{GAE}}$ & 0.95 &
 Generalized advantage estimation parameter. \\
-Controller clipping range & $\epsilon$ & 0.2 &
+Policy clipping range & $\epsilon$ & 0.2 &
 PPO probability-ratio clip range. \\
 Value clipping range & $\epsilon_v$ & 0.2 &
 Value-update clip range. \\
@@ -1926,7 +1926,7 @@ Global gradient-norm clip. \\
 Training steps & $T$ & $2\times10^6$ &
 Environment steps per training job. \\
 Random seeds & -- & 10 &
-Each seed defines an independently trained controller. \\
+Each seed defines an independently trained policy. \\
 \bottomrule
 \end{tabular*}
 \end{minipage}
@@ -1941,7 +1941,7 @@ Each seed defines an independently trained controller. \\
 \renewcommand{\arraystretch}{1.40}
 \begingroup
 \captionsetup{justification=raggedright,singlelinecheck=false}
-\captionof{table}{Surface and subsurface reward, controller, motion, and
+\captionof{table}{Surface and subsurface reward, policy, motion, and
 coastal-safety parameters.}
 \endgroup
 \label{tab:reward_parameters}
@@ -1950,7 +1950,7 @@ coastal-safety parameters.}
 \toprule
 Parameter & Symbol & Value & Description \\
 \midrule
-\multicolumn{4}{l}{\textbf{Panel A. Surface reward and controller parameters}} \\
+\multicolumn{4}{l}{\textbf{Panel A. Surface reward and policy parameters}} \\
 Proximity-cost distance cap & $D_{\max}$ & 300 km &
 Caps proximity-cost gradients for distant initial deployments. \\
 Distance normalization scale & $D_{\mathrm{scale}}$ & 100 km &
