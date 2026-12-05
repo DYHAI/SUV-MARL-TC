@@ -311,12 +311,12 @@ matched observation conditions and evaluation episodes.
 \caption{Two-stage agent--environment interaction for coordinated
 surface--subsurface TC observation. At each 10 min decision interval, the agent
 perceives environmental observations and outputs actions. In the surface
-stage, the centralized actor $\pi_{\theta_{\mathrm{s}}}$ maps the common
+stage, the centralized policy $\pi_{\theta_{\mathrm{s}}}$ maps the common
 surface observations to a joint formation action that guides the fleet toward
 the high-wind and strong-current region around the TC center. Once the surface
 task is completed, each SUV is assumed to
 reach its assigned depth and enter the subsurface stage. Each SUV then takes its
-local current-history observation as input to the shared underwater actor
+local current-history observation as input to the shared-parameter underwater policy
 $\pi_{\theta_{\mathrm{u}}}$, adjusts its motion independently, and collects
 subsurface environmental observations.}
 \label{fig:rl_loop}
