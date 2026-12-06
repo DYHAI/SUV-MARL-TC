@@ -3,6 +3,17 @@
 This directory contains the final manuscript source, bibliography, rendered
 PDF, and all figures referenced by the manuscript.
 
+## Authoritative version and continuation rule
+
+The authoritative submission baseline is the **26-page manuscript** in
+`main.pdf` and `JOES_PDF_Package_20261206_v2.zip`. All subsequent manuscript
+revisions must start from this package's `main.tex`, `main.bib`, and figures
+actually referenced by `main.tex`.
+
+Do not use a separate 24-page manuscript PDF as the working source or version
+baseline. Any such file was compiled from an older or different source
+snapshot and does not correspond to the current 26-page source.
+
 ## Main files
 
 - `main.tex`: 400-TC manuscript source.
