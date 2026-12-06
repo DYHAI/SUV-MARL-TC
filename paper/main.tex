@@ -484,9 +484,11 @@ Here \(z_i\in\{0,10,20,30,40,50,60\}\) m.
 and depth.
 
 To further incorporate dynamic constraints, we consider bounded acceleration,
-deceleration, yaw rate, and turning radius, and then track the desired speed and
-course at each substep. Each 10 min policy decision is divided into ten
-60 s substeps, and the executed command defines
+deceleration, yaw rate, and turning radius. The corresponding dynamic constraint
+parameters are reported in Appendix Table~\ref{tab:reward_parameters}. The SUV
+fleet agent then tracks the desired speed and course at each substep. Each
+10 min policy decision is divided into ten 60 s substeps, and the executed
+command defines
 \begin{equation}
 \begin{aligned}
 s_{i,k}^{\mathrm{des}}
@@ -549,8 +551,6 @@ where \(\mathbf{x}_{i,k}^{0}=\mathbf{x}_{i,k}\),
 \(\mathbf{x}_{i,k}^{10}=\mathbf{x}_{i,k+1}\), \(\Delta\tau=60\) s, and
 \(\mathbf{u}_{i,k}=
 \mathbf{u}_{\mathrm{ocean}}(\mathbf{x}_{i,k},z_i,t_k)\).
-The corresponding dynamic constraint parameters are reported in Appendix
-Table~\ref{tab:reward_parameters}.
 
 \subsection{SUV Environmental Observation}
 \label{subsec:handoff}
