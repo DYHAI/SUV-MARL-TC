@@ -8,7 +8,7 @@ PDF, and all figures referenced by the manuscript.
 The authoritative submission baseline is the **26-page manuscript** in
 `main.pdf` and `JOES_PDF_Package_20261206_v2.zip`. All subsequent manuscript
 revisions must start from this package's `main_manuscript.tex`,
-`main_manuscript.bib`, and figures actually referenced by
+`main_bib.bib`, and figures actually referenced by
 `main_manuscript.tex`.
 
 Do not use a separate 24-page manuscript PDF as the working source or version
@@ -20,7 +20,8 @@ snapshot and does not correspond to the current 26-page source.
 - `main_manuscript.tex`: 400-TC manuscript source.
 - `main_manuscript.pdf`: rendered manuscript from the renamed source.
 - `main.pdf`: rendered manuscript.
-- `main_manuscript.bib`: bibliography used by `main_manuscript.tex`.
+- `main_bib.bib`: bibliography used by `main_manuscript.tex`.
+- `main_bbl.bbl`: compiled bibliography for `main_manuscript.tex`.
 - `figures/`: all manuscript figures in vector PDF and PNG preview form.
 
 All result tables are embedded directly in `main_manuscript.tex`.
