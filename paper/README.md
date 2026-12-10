@@ -6,10 +6,11 @@ PDF, and all figures referenced by the manuscript.
 ## Authoritative version and continuation rule
 
 The authoritative submission baseline is the **26-page manuscript** in
-`main.pdf` and `JOES_PDF_Package_20261206_v2.zip`. All subsequent manuscript
-revisions must start from this package's `main_manuscript.tex`,
-`main_bib.bib`, and figures actually referenced by
-`main_manuscript.tex`.
+`main.pdf` and `JOES_PDF_Package_20261206_v3.zip`. Version 3 consolidates
+grant number `62603673` into the National Natural Science Foundation of China
+list in the funding statement. All subsequent manuscript revisions must start
+from this package's `main_manuscript.tex`, `main_bib.bib`, and figures actually
+referenced by `main_manuscript.tex`.
 
 Do not use a separate 24-page manuscript PDF as the working source or version
 baseline. Any such file was compiled from an older or different source
