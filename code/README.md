@@ -11,6 +11,9 @@
 - `data_preparation/`: TC selection, segmentation, downloads, and caches.
 - `official_experiments/`: final 400-TC configuration, schedulers, constraints,
   and verification records.
+- `activation_experiments/`: controlled ELU/SiLU/ReLU variants of the surface
+  and underwater IPPO experiments, including isolated training, evaluation,
+  aggregation, and comparison scripts.
 
 Run maintained modules from the repository root, for example:
 
